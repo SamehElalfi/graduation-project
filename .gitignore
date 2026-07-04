@@ -57,5 +57,3 @@ appsettings.*.json
 secrets.json
 .env
 .env.*
-
-MediSource.Api/appsettings.json

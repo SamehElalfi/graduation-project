@@ -38,16 +38,176 @@ public static class DbInitializer
         {
             var products = new Product[]
             {
-                new() { Title = "Stethoscope Pro",         Description = "High-quality dual-head acoustic stethoscope for general practice.",    Price =  120.00m, Stock =  50, Condition = ProductCondition.New,  CategoryId = equipment.Id,    SellerId = seller.Id },
-                new() { Title = "Digital Thermometer",     Description = "Non-contact infrared thermometer with memory and fever alert.",        Price =   45.00m, Stock = 100, Condition = ProductCondition.New,  CategoryId = diagnostics.Id,  SellerId = seller.Id },
-                new() { Title = "Blood Pressure Monitor",  Description = "Automatic upper-arm BP monitor with arrhythmia detection.",            Price =   85.00m, Stock =  30, Condition = ProductCondition.Used, CategoryId = diagnostics.Id,  SellerId = seller.Id },
-                new() { Title = "Surgical Masks (Box/50)", Description = "3-ply fluid-resistant disposable surgical masks, 50 per box.",         Price =   15.00m, Stock = 500, Condition = ProductCondition.New,  CategoryId = supplies.Id,     SellerId = seller.Id },
-                new() { Title = "First Aid Kit — Standard",Description = "80-piece kit covering cuts, burns, sprains, and emergency response.",   Price =   55.00m, Stock =  40, Condition = ProductCondition.New,  CategoryId = supplies.Id,     SellerId = seller.Id },
-                new() { Title = "Otoscope Set",            Description = "Fibre-optic otoscope with 5 specula sizes, halogen bulb included.",    Price =   98.00m, Stock =  20, Condition = ProductCondition.New,  CategoryId = instruments.Id,  SellerId = seller.Id },
-                new() { Title = "Pulse Oximeter",          Description = "Clip-on fingertip SpO2 and pulse-rate monitor with OLED display.",     Price =   32.00m, Stock =  75, Condition = ProductCondition.New,  CategoryId = diagnostics.Id,  SellerId = seller.Id },
-                new() { Title = "Latex-Free Gloves (M)",   Description = "Powder-free nitrile examination gloves, box of 100, medium size.",     Price =   18.00m, Stock = 300, Condition = ProductCondition.New,  CategoryId = supplies.Id,     SellerId = seller.Id },
-                new() { Title = "Reflex Hammer",           Description = "Classic Taylor percussion hammer with chrome handle.",                 Price =   22.00m, Stock =  60, Condition = ProductCondition.New,  CategoryId = instruments.Id,  SellerId = seller.Id },
-                new() { Title = "Hand Sanitiser 500 ml",   Description = "70 % ethanol gel sanitiser with moisturiser, pump dispenser.",        Price =    9.00m, Stock = 200, Condition = ProductCondition.New,  CategoryId = personalCare.Id, SellerId = seller.Id },
+                new() {
+                    Title = "جهاز قياس ضغط الدم ( زئبقى ) ماركة البك تو ALPK2 اليابانية مستورد",
+                    Description = "المواصفات الرئيسية :\nالعلامة التجارية : البك تو ALPK2 \nبلد الصنع : صنع فى اليابان\nاللون : معدن\nمحتويات العلبة :\nالجهاز , البامب , كف .",
+                    Price = 2599.00m,
+                    Stock = 50,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/جهاز قياس ضغط الدم  زئبقى  ماركة البك تو ALPK2 الي.jpg"
+                },
+                new() {
+                    Title = "سماعه طبيب ماركة جرانزيا كلاسيك Granzia Classico الإيطالية مستوردة ضمان سنتين",
+                    Description = "المواصفات الرئيسية :\nالعلامة التجارية : جرانزيا Granzia\nالموديل : جرانزيا كلاسيك Granzia Classico\nالضمان : سنتين\nاللون : الوان\nمحتويات العلبة :\nالسماعه ، دليل التعليمات ، الضمان.",
+                    Price = 349.00m,
+                    Stock = 80,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/سماعه طبيب ماركة جرانزيا كلاسيك Granzia Classico ا.jpg"
+                },
+                new() {
+                    Title = "سماعه طبيب ماركة ماركة الترا لايف بروفيشنال Ultral life الألمانية مستوردة ضمان 3 سنوات",
+                    Description = "سماعه طبيب ماركة ماركة الترا لايف بروفيشنال Ultral life الألمانية مستوردة",
+                    Price = 1499.00m,
+                    Stock = 30,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/سماعه طبيب ماركة ماركة الترا لايف بروفيشنال Ultral.jpg"
+                },
+                new() {
+                    Title = "سماعه طبيب ماركة ماركة الترا لايف لايت Ultral life الألمانية مستوردة ضمان 3 سنوات",
+                    Description = "سماعه طبيب ماركة ماركة الترا لايف لايت Ultral life الألمانية مستوردة",
+                    Price = 449.00m,
+                    Stock = 40,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/سماعه طبيب ماركة ماركة الترا لايف لايت Ultral life.jpg"
+                },
+                new() {
+                    Title = "سماعه طبيب ماركة ماركة روز ماكس Rossmax EB200 السويسرية مستوردة ضمان سنيتن",
+                    Description = "سماعه طبيب ماركة ماركة روز ماكس Rossmax EB200 السويسرية مستوردة ضمان سنيتن\nالمميزات :\n\n أغطية‬ ‫لينة‬ ‫للاذن\n‬‫واجهة‬ ‫متبادلة‬ ‫من‬ ‫الالومنيوم\n‬‫أنبوب‬ ‫خالي‬ ‫من‬ ‫الاتكس\n ضمان سنتين",
+                    Price = 449.00m,
+                    Stock = 60,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/سماعه طبيب ماركة ماركة روز ماكس Rossmax EB200 السو.jpg"
+                },
+                new() {
+                    Title = "عدة تدريب الخياطه للطلبة كلية طب",
+                    Description = "عدة تدريب الخياطه للطلبة كلية طب",
+                    Price = 1499.00m,
+                    Stock = 25,
+                    Condition = ProductCondition.New,
+                    CategoryId = instruments.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/عدة تدريب الخياطه للطلبة كلية طب.jpg"
+                },
+                new() {
+                    Title = "اصابع جلد -جولدن-golden-medical-finger",
+                    Description = "الأصابع الطبية تستخدم في الرعاية الصحية للقيام بالفحص الطبي وإجراء الإجراءات الطبية.\nتحتوي العلبة على 100 قطعة",
+                    Price = 40.00m,
+                    Stock = 500,
+                    Condition = ProductCondition.New,
+                    CategoryId = supplies.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/اصابع جلد -جولدن-golden-medical-finger.jpg"
+                },
+                new() {
+                    Title = "بالطو طبيب فيترو",
+                    Description = "No description available",
+                    Price = 150.00m,
+                    Stock = 120,
+                    Condition = ProductCondition.New,
+                    CategoryId = personalCare.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/بالطو طبيب فيترو.jpg"
+                },
+                new() {
+                    Title = "حفاضات هولدر 30قطعه مقاس ميديم الموفره",
+                    Description = "No description available",
+                    Price = 650.00m,
+                    Stock = 150,
+                    Condition = ProductCondition.New,
+                    CategoryId = personalCare.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/حفاضات هولدر 30قطعه مقاس ميديم الموفره.jpg"
+                },
+                new() {
+                    Title = "سماعة برايم Prime",
+                    Description = "No description available",
+                    Price = 90.00m,
+                    Stock = 200,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/سماعة برايم Prime.jpg"
+                },
+                new() {
+                    Title = "سماعة طبيب جرانزيا كلاسيكو Granzia",
+                    Description = "سماعة طبيب جرانزيا كلاسيكو Classico",
+                    Price = 180.00m,
+                    Stock = 90,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/سماعة طبيب جرانزيا كلاسيكو Granzia.jpg"
+                },
+                new() {
+                    Title = "سماعة طبية Granzia Classico – الخيار المثالي للطلاب",
+                    Description = "تواصل معنا",
+                    Price = 310.00m,
+                    Stock = 70,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/سماعة طبية Granzia Classico – الخيار المثالي للطلا.jpg"
+                },
+                new() {
+                    Title = "Mercury Thermometer",
+                    Description = "تواصل معنا",
+                    Price = 85.00m,
+                    Stock = 110,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/Mercury Thermometer.jpg"
+                },
+                new() {
+                    Title = "جهاز الضغط الزئبقى Alpk2،",
+                    Description = "تواصل معنا",
+                    Price = 2700.00m,
+                    Stock = 35,
+                    Condition = ProductCondition.New,
+                    CategoryId = diagnostics.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/جهاز الضغط الزئبقى Alpk2،.jpg"
+                },
+                new() {
+                    Title = "الباكدج الطبي المتكامل: Vital Signs & Suture Bundle",
+                    Description = "تواصل معنا",
+                    Price = 3510.00m,
+                    Stock = 15,
+                    Condition = ProductCondition.New,
+                    CategoryId = equipment.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/الباكدج الطبي المتكامل Vital Signs & Suture Bundle.jpg"
+                },
+                new() {
+                    Title = "باكدج أدوات خياطة الجروح (Suture Kit)",
+                    Description = "تواصل معنا",
+                    Price = 560.00m,
+                    Stock = 45,
+                    Condition = ProductCondition.New,
+                    CategoryId = supplies.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/باكدج أدوات خياطة الجروح Suture Kit.jpg"
+                },
+                new() {
+                    Title = "بالطو طبي أبيض عالي الجودة - قابل للتخصيص",
+                    Description = "تواصل معنا",
+                    Price = 380.00m,
+                    Stock = 60,
+                    Condition = ProductCondition.New,
+                    CategoryId = personalCare.Id,
+                    SellerId = seller.Id,
+                    ImageUrl = "product_images/بالطو طبي أبيض عالي الجودة - قابل للتخصيص.jpg"
+                }
             };
             await context.Products.AddRangeAsync(products);
             await context.SaveChangesAsync();
@@ -56,9 +216,9 @@ public static class DbInitializer
         // ── 4. Resources ─────────────────────────────────────────────────────────
         if (!await context.Resources.AnyAsync())
         {
-            var stethoscope = await context.Products.FirstOrDefaultAsync(p => p.Title == "Stethoscope Pro");
-            var bpMonitor   = await context.Products.FirstOrDefaultAsync(p => p.Title == "Blood Pressure Monitor");
-            var oximeter    = await context.Products.FirstOrDefaultAsync(p => p.Title == "Pulse Oximeter");
+            var stethoscope = await context.Products.FirstOrDefaultAsync(p => p.Title == "سماعه طبيب ماركة جرانزيا كلاسيك Granzia Classico الإيطالية مستوردة ضمان سنتين");
+            var bpMonitor   = await context.Products.FirstOrDefaultAsync(p => p.Title == "جهاز قياس ضغط الدم ( زئبقى ) ماركة البك تو ALPK2 اليابانية مستورد");
+            var oximeter    = await context.Products.FirstOrDefaultAsync(p => p.Title == "Mercury Thermometer");
 
             var resources = new List<Resource>();
 
@@ -87,10 +247,10 @@ public static class DbInitializer
         // ── 5. Orders ────────────────────────────────────────────────────────────
         if (!await context.Orders.AnyAsync())
         {
-            var mask      = await context.Products.FirstOrDefaultAsync(p => p.Title == "Surgical Masks (Box/50)");
-            var gloves    = await context.Products.FirstOrDefaultAsync(p => p.Title == "Latex-Free Gloves (M)");
-            var thermom   = await context.Products.FirstOrDefaultAsync(p => p.Title == "Digital Thermometer");
-            var sanitiser = await context.Products.FirstOrDefaultAsync(p => p.Title == "Hand Sanitiser 500 ml");
+            var mask      = await context.Products.FirstOrDefaultAsync(p => p.Title == "اصابع جلد -جولدن-golden-medical-finger");
+            var gloves    = await context.Products.FirstOrDefaultAsync(p => p.Title == "حفاضات هولدر 30قطعه مقاس ميديم الموفره");
+            var thermom   = await context.Products.FirstOrDefaultAsync(p => p.Title == "Mercury Thermometer");
+            var sanitiser = await context.Products.FirstOrDefaultAsync(p => p.Title == "بالطو طبيب فيترو");
 
             var orders = new List<Order>();
 
