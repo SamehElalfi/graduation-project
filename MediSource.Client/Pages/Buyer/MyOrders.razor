@@ -1,0 +1,77 @@
+@page "/buyer/orders"
+@using Microsoft.AspNetCore.Authorization
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@attribute [Authorize(Roles = "Buyer,Admin")]
+@inject IOrderRepository OrderRepository
+
+<div class="container-fluid mt-4">
+    <h1 class="fw-bold mb-4">@L["Orders.Title"]</h1>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>@L["Orders.OrderId"]</th>
+                        <th>@L["Orders.Date"]</th>
+                        <th>@L["Orders.Total"]</th>
+                        <th>@L["Orders.Status"]</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (orders == null)
+                    {
+                        <tr><td colspan="5" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                    }
+                    else if (!orders.Any())
+                    {
+                        <tr><td colspan="5" class="text-center py-4 text-muted">@L["Orders.NoOrders"]</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var order in orders)
+                        {
+                            <tr>
+                                <td class="align-middle font-monospace small">@order.Id.ToString()[..8]…</td>
+                                <td class="align-middle">@order.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td class="align-middle fw-semibold">@order.TotalAmount EGP</td>
+                                <td class="align-middle">
+                                    <span class="badge @StatusBadge(order.Status)">@order.Status</span>
+                                </td>
+                                <td class="text-end align-middle">
+                                    <a href="/buyer/orders/@order.Id" class="btn btn-sm btn-outline-primary">@L["Orders.ViewDetails"]</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<OrderResponse>? orders;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { orders = await OrderRepository.GetMyOrdersAsync(); }
+        catch { errorMessage = L["Common.Error"]; orders = []; }
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "Pending"   => "bg-warning text-dark",
+        "Confirmed" => "bg-success",
+        "Cancelled" => "bg-secondary",
+        _           => "bg-light text-dark"
+    };
+}

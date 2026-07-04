@@ -1,0 +1,20 @@
+/* ============================================================
+   SPINNER / LOADING
+   ============================================================ */
+.spinner {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+.spinner-sm { width: 0.875em; height: 0.875em; }
+.spinner-lg { width: 2em;    height: 2em;    border-width: 3px; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

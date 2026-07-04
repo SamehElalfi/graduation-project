@@ -1,0 +1,165 @@
+@page "/profile"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Authorization
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@inject IUserRepository UserRepo
+
+<div class="container" >
+    <h4 class="fw-bold mb-4">@L["Profile.Title"]</h4>
+
+    @if (_loading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+    }
+    else if (_profile == null)
+    {
+        <div class="alert alert-danger">@L["Profile.FailedToLoad"]</div>
+    }
+    else
+    {
+        <div class="row g-4 align-items-start">
+            <!-- Left column: avatar + info -->
+            <div class="col-md-4">
+                <!-- Avatar card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4 text-center">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white fs-2 mx-auto mb-3"
+                             style="width:88px;height:88px;background:@AvatarColor(_profile.FullName)">
+                            @Initials(_profile.FullName)
+                        </div>
+                        <div class="fw-bold fs-5">@_profile.FullName</div>
+                        <div class="text-muted small mb-2">@_profile.Email</div>
+                        <span class="badge @RoleBadge(_profile.Role)">@_profile.Role</span>
+                    </div>
+                </div>
+
+                <!-- Info rows -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="d-flex align-items-center px-4 py-3 border-bottom">
+                            <span class="material-symbols-outlined text-muted me-3" style="font-size:1.2rem;">person</span>
+                            <div>
+                                <div class="small text-muted">@L["Profile.FullName"]</div>
+                                <div class="fw-semibold">@_profile.FullName</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center px-4 py-3 border-bottom">
+                            <span class="material-symbols-outlined text-muted me-3" style="font-size:1.2rem;">mail</span>
+                            <div>
+                                <div class="small text-muted">@L["Profile.Email"]</div>
+                                <div class="fw-semibold">@_profile.Email</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center px-4 py-3 border-bottom">
+                            <span class="material-symbols-outlined text-muted me-3" style="font-size:1.2rem;">badge</span>
+                            <div>
+                                <div class="small text-muted">@L["Profile.Role"]</div>
+                                <div class="fw-semibold">@_profile.Role</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center px-4 py-3">
+                            <span class="material-symbols-outlined text-muted me-3" style="font-size:1.2rem;">calendar_today</span>
+                            <div>
+                                <div class="small text-muted">@L["Profile.MemberSince"]</div>
+                                <div class="fw-semibold">@_profile.CreatedAt.ToString("MMMM dd, yyyy")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: edit form -->
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-4">@L["Profile.EditProfile"]</h6>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">@L["Profile.FullName"]</label>
+                            <input type="text" class="form-control" @bind="_editName" placeholder="@L["Profile.FullName"]" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">@L["Profile.Email"]</label>
+                            <input type="text" class="form-control" value="@_profile.Email" disabled />
+                            <div class="form-text">@L["Profile.EmailNote"]</div>
+                        </div>
+
+                        @if (_saveError != null)
+                        {
+                            <div class="alert alert-danger py-2 small">@_saveError</div>
+                        }
+                        @if (_saveSuccess)
+                        {
+                            <div class="alert alert-success py-2 small">@L["Profile.UpdateSuccess"]</div>
+                        }
+
+                        <button class="btn btn-primary px-4" @onclick="Save" disabled="@_saving">
+                            @if (_saving) { <span class="spinner-border spinner-border-sm me-2" role="status"></span> }
+                            @L["Profile.SaveChanges"]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private UserProfileResponse? _profile;
+    private bool _loading = true;
+    private string _editName = "";
+    private bool _saving;
+    private bool _saveSuccess;
+    private string? _saveError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _profile = await UserRepo.GetProfileAsync();
+        if (_profile != null)
+            _editName = _profile.FullName;
+        _loading = false;
+    }
+
+    private async Task Save()
+    {
+        if (string.IsNullOrWhiteSpace(_editName)) { _saveError = L["Profile.NameRequired"]; return; }
+
+        _saving = true;
+        _saveError = null;
+        _saveSuccess = false;
+
+        var result = await UserRepo.UpdateProfileAsync(_editName.Trim());
+        if (result.Success)
+        {
+            _profile = _profile! with { FullName = _editName.Trim() };
+            _saveSuccess = true;
+        }
+        else
+        {
+            _saveError = result.Error;
+        }
+
+        _saving = false;
+    }
+
+    private static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                          .Take(2).Select(p => char.ToUpper(p[0])));
+
+    private static string AvatarColor(string name)
+    {
+        string[] colors = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899"];
+        return colors[Math.Abs(name.GetHashCode()) % colors.Length];
+    }
+
+    private static string RoleBadge(string role) => role switch
+    {
+        "Seller" => "bg-warning text-dark",
+        "Admin"  => "bg-danger",
+        _        => "bg-primary"
+    };
+}

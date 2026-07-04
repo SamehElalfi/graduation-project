@@ -1,0 +1,269 @@
+@using MediSource.Client.AI
+@using MediSource.Client.Repositories.Models
+@using Blazored.LocalStorage
+@inject IAiService AiService
+@inject AiRecommendationState State
+@inject ILocalStorageService LocalStorage
+
+<div class="card ai-panel mb-4">
+
+    <!-- ── Header ──────────────────────────────────────────────────── -->
+    <div class="card-header ai-panel__header">
+        <div class="ai-panel__header-left">
+            <div class="ai-panel__icon-wrap">
+                <span class="material-symbols-outlined">psychology</span>
+            </div>
+            <div>
+                <p class="text-overline" style="margin:0;">@L["Ai.RecommendTitle"]</p>
+                <p class="ai-panel__subtitle">@L["Ai.RecommendSubtitle"]</p>
+            </div>
+        </div>
+        @if (State.HasAsked && !_loading)
+        {
+            <button class="btn btn-ghost btn-icon btn-sm ai-panel__refresh"
+                    @onclick="Reset" title="@L["Common.Retry"]">
+                <span class="material-symbols-outlined" style="font-size:1rem;">refresh</span>
+            </button>
+        }
+    </div>
+
+    <!-- ── Body ────────────────────────────────────────────────────── -->
+    <div class="card-body ai-panel__body">
+
+        <!-- Idle / Input -->
+        @if (!State.HasAsked && !_loading)
+        {
+            <div class="ai-panel__idle">
+                <div class="ai-panel__idle-icon">
+                    <span class="material-symbols-outlined">manage_search</span>
+                </div>
+                <p class="ai-panel__idle-text">@L["Ai.RecommendIdleText"]</p>
+                <div class="w-100 mb-3">
+                    <textarea class="form-control"
+                              rows="2"
+                              placeholder="@L["Ai.RecommendPlaceholder"]"
+                              @bind="State.Purpose"
+                              @bind:event="oninput"
+                              @onkeydown="HandleKey"
+                              maxlength="500"></textarea>
+                </div>
+                <button class="btn btn-primary ai-panel__generate-btn"
+                        @onclick="Recommend"
+                        disabled="@(string.IsNullOrWhiteSpace(State.Purpose) || Products is null || !Products.Any())">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">auto_awesome</span>
+                    @L["Ai.RecommendBtn"]
+                </button>
+            </div>
+        }
+
+        <!-- Loading skeleton -->
+        @if (_loading)
+        {
+            <div class="ai-panel__skeleton" aria-label="@L["Ai.RecommendLoading"]" aria-busy="true">
+                <p class="ai-panel__skeleton-label">
+                    <span class="material-symbols-outlined" style="font-size:.85rem;vertical-align:middle;">auto_awesome</span>
+                    @L["Ai.RecommendLoading"]
+                </p>
+                <div class="ai-skeleton-block">
+                    <div class="skeleton skeleton-text" style="width:55%;height:.65rem;margin-bottom:.6rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:100%;height:.7rem;margin-bottom:.4rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:75%;height:.7rem;"></div>
+                </div>
+                <div class="row g-3 mt-1">
+                    @for (int i = 0; i < 3; i++)
+                    {
+                        <div class="col-sm-6 col-md-3">
+                            <div class="card h-100 shadow-sm border-0">
+                                <div class="skeleton rounded-top" style="height:180px;"></div>
+                                <div class="card-body">
+                                    <div class="skeleton skeleton-text mb-2" style="width:40%;height:.6rem;"></div>
+                                    <div class="skeleton skeleton-text mb-2" style="width:90%;height:.75rem;"></div>
+                                    <div class="skeleton skeleton-text mb-3" style="width:70%;height:.6rem;"></div>
+                                    <div class="d-flex justify-content-between">
+                                        <div class="skeleton rounded" style="width:60px;height:24px;"></div>
+                                        <div class="skeleton rounded" style="width:80px;height:30px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Error -->
+        @if (State.HasError && !_loading)
+        {
+            <div class="alert alert-warning">
+                <span class="material-symbols-outlined alert-icon" style="font-size:1.1rem;">cloud_off</span>
+                <div class="alert-content">
+                    <p class="alert-title">@L["Ai.Unavailable"]</p>
+                    <p style="margin:0 0 .6rem;">@L["Ai.UnavailableDesc"]</p>
+                    <button class="btn btn-sm btn-outline" @onclick="Reset">
+                        <span class="material-symbols-outlined" style="font-size:.9rem;">refresh</span>
+                        @L["Common.Retry"]
+                    </button>
+                </div>
+            </div>
+        }
+
+        <!-- Results -->
+        @if (State.HasAsked && !State.HasError && !_loading && State.Summary != null)
+        {
+            <div class="ai-panel__content">
+
+                <div class="ai-howto-card mb-4">
+                    <p class="ai-section__body mb-0">@State.Summary</p>
+                </div>
+
+                @if (!State.Items.Any())
+                {
+                    <p class="text-muted small mb-0">@L["Ai.RecommendNoMatch"]</p>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var item in State.Items)
+                        {
+                            var p = item.Product;
+                            <div class="col-sm-6 col-md-3">
+                                <div class="card h-100 shadow-sm border-0 product-card transition-all">
+                                    <div class="bg-light d-flex align-items-center justify-content-center rounded-top position-relative"
+                                         style="height:180px; @(string.IsNullOrEmpty(p.ImageUrl) ? "" : $"background-image:url('{p.ImageUrl}');background-size:cover;background-position:center;")">
+                                        @if (string.IsNullOrEmpty(p.ImageUrl))
+                                        {
+                                            <span class="material-symbols-outlined display-4 text-secondary">inventory_2</span>
+                                        }
+                                        @if (p.Condition == "New")
+                                        {
+                                            <span class="position-absolute top-0 end-0 m-2 badge rounded-pill bg-success shadow-sm">@L["Home.ConditionNew"]</span>
+                                        }
+                                    </div>
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="mb-2">
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@p.CategoryName</span>
+                                        </div>
+                                        <h5 class="card-title fw-bold mb-1">@p.Title</h5>
+                                        <div class="mb-1">
+                                            <StarRating AvgRating="p.AvgRating" Count="p.RatingCount" ShowCount="true" />
+                                        </div>
+                                        <p class="card-text text-muted small mb-1" style="height:3rem;overflow:hidden;">@p.Description</p>
+                                        <p class="text-muted small mb-2">
+                                            <span class="material-symbols-outlined align-middle" style="font-size:.95rem;">storefront</span>
+                                            @p.SellerName
+                                        </p>
+                                        <p class="small mb-3" style="font-size:.78rem;color:var(--bs-primary);">
+                                            <span class="material-symbols-outlined align-middle me-1" style="font-size:.85rem;">auto_awesome</span>@item.Reason
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                                            <span class="fs-5 fw-bold text-success">@p.Price EGP</span>
+                                            <a href="/products/@p.Id" class="btn btn-primary btn-sm rounded-pill px-3">@L["Home.ViewDetails"]</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <p class="ai-disclaimer mt-3 mb-0">
+                    <span class="material-symbols-outlined" style="font-size:.8rem;vertical-align:middle;">info</span>
+                    @L["Ai.Disclaimer"]
+                </p>
+
+            </div>
+        }
+
+    </div>
+</div>
+
+@code {
+    [Parameter] public IEnumerable<ProductResponse>? Products { get; set; }
+
+    private const string StorageKey = "medisource_ai_recs";
+    private bool _loading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (State.HasAsked) return; // already hydrated this session
+
+        try
+        {
+            var stored = await LocalStorage.GetItemAsync<PersistedState>(StorageKey);
+            if (stored is { HasAsked: true })
+            {
+                State.Purpose  = stored.Purpose;
+                State.HasAsked = stored.HasAsked;
+                State.HasError = stored.HasError;
+                State.Summary  = stored.Summary;
+                State.Items    = stored.Items;
+            }
+        }
+        catch { }
+    }
+
+    private async Task Recommend()
+    {
+        if (string.IsNullOrWhiteSpace(State.Purpose) || Products is null) return;
+
+        _loading       = true;
+        State.HasAsked = true;
+        State.HasError = false;
+        State.Summary  = null;
+        State.Items    = [];
+        StateHasChanged();
+
+        var summaries = Products
+            .Take(30)
+            .Select(p => new ProductSummaryForAi(p.Id, p.Title, p.CategoryName));
+
+        var result = await AiService.GetRecommendationsAsync(State.Purpose.Trim(), summaries);
+
+        if (result is null)
+        {
+            State.HasError = true;
+        }
+        else
+        {
+            State.Summary = result.Summary;
+            var byId = Products.ToDictionary(p => p.Id);
+            State.Items = result.Recommendations
+                .Where(r => byId.ContainsKey(r.ProductId))
+                .Select(r => new RecommendationItem(byId[r.ProductId], r.Reason))
+                .ToList();
+        }
+
+        _loading = false;
+        await SaveToStorage();
+    }
+
+    private async Task SaveToStorage()
+    {
+        try
+        {
+            await LocalStorage.SetItemAsync(StorageKey, new PersistedState(
+                State.Purpose, State.HasAsked, State.HasError, State.Summary, State.Items));
+        }
+        catch { }
+    }
+
+    private async Task Reset()
+    {
+        State.Clear();
+        try { await LocalStorage.RemoveItemAsync(StorageKey); } catch { }
+    }
+
+    private async Task HandleKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && e.CtrlKey)
+            await Recommend();
+    }
+
+    private record PersistedState(
+        string  Purpose,
+        bool    HasAsked,
+        bool    HasError,
+        string? Summary,
+        List<RecommendationItem> Items
+    );
+}

@@ -1,0 +1,126 @@
+@page "/buyer/orders/{id:guid}"
+@using Microsoft.AspNetCore.Authorization
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@attribute [Authorize(Roles = "Buyer,Admin")]
+@inject IOrderRepository OrderRepository
+@inject NavigationManager Navigation
+
+<div class="container mt-4" style="max-width: 700px;">
+
+    @if (order == null && !notFound)
+    {
+        <div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>
+    }
+    else if (notFound)
+    {
+        <div class="alert alert-warning">@L["Common.NotFound"]</div>
+    }
+    else if (order != null)
+    {
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/buyer/orders">@L["Orders.Title"]</a></li>
+                <li class="breadcrumb-item active">@L["Orders.OrderDetails"]</li>
+            </ol>
+        </nav>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <span class="text-muted small font-monospace">@order.Id</span><br />
+                    <span class="text-muted small">Placed @order.CreatedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                </div>
+                <span class="badge fs-6 @StatusBadge(order.Status)">@order.Status</span>
+            </div>
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">@L["Seller.Product"]</h6>
+                <table class="table table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>@L["Seller.Product"]</th>
+                            <th class="text-center">@L["Orders.Quantity"]</th>
+                            <th class="text-end">@L["Orders.Price"]</th>
+                            <th class="text-end">@L["Orders.Total"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in order.Items)
+                        {
+                            <tr>
+                                <td>
+                                    @if (item.ProductAvailable)
+                                    {
+                                        <a href="/products/@item.ProductId">@item.ProductTitle</a>
+                                    }
+                                    else
+                                    {
+                                        <span>@item.ProductTitle</span>
+                                        <span class="badge bg-secondary ms-2">@L["Product.Unavailable"]</span>
+                                    }
+                                </td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end">@item.UnitPrice EGP</td>
+                                <td class="text-end">@(item.UnitPrice * item.Quantity) EGP</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="3" class="text-end">@L["Orders.Total"]</td>
+                            <td class="text-end">@order.TotalAmount EGP</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            @if (order.Status == "Pending")
+            {
+                <div class="card-footer bg-white">
+                    @if (cancelError != null)
+                    {
+                        <div class="alert alert-danger py-2 mb-2">@cancelError</div>
+                    }
+                    <button class="btn btn-outline-danger" @onclick="CancelOrder" disabled="@isCancelling">
+                        @if (isCancelling) { <span class="spinner-border spinner-border-sm me-2" role="status"></span> }
+                        @L["Orders.CancelOrder"]
+                    </button>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private OrderDetailResponse? order;
+    private bool notFound;
+    private bool isCancelling;
+    private string? cancelError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        order = await OrderRepository.GetOrderAsync(Id);
+        if (order == null) notFound = true;
+    }
+
+    private async Task CancelOrder()
+    {
+        isCancelling = true;
+        cancelError = null;
+        if (await OrderRepository.CancelOrderAsync(Id))
+            order = await OrderRepository.GetOrderAsync(Id);
+        else
+            cancelError = L["Common.Error"];
+        isCancelling = false;
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "Pending"   => "bg-warning text-dark",
+        "Confirmed" => "bg-success",
+        "Cancelled" => "bg-secondary",
+        _           => "bg-light text-dark"
+    };
+}

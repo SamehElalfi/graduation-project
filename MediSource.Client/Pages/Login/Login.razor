@@ -1,0 +1,108 @@
+@page "/login"
+@layout EmptyLayout
+
+<div class="login-root">
+
+    <LoginBrand />
+
+    <div class="login-card card">
+        <div class="card-body">
+
+            <div class="login-header">
+                <h1 class="heading-4">@L["Login.WelcomeBack"]</h1>
+                <p class="text-muted" style="margin-top:var(--space-1)">@L["Login.Subtitle"]</p>
+            </div>
+
+            @if (_requiresConfirmation)
+            {
+                <div class="alert alert-warning" style="margin-top:var(--space-3)" role="alert">
+                    <span class="material-symbols-outlined alert-icon">mark_email_unread</span>
+                    <div class="alert-content">
+                        <strong>Email not confirmed</strong>
+                        <p style="margin-top:var(--space-1)">
+                            Please check your inbox for <strong>@_model.Email</strong> and click the confirmation link.
+                        </p>
+                        @if (_resentSuccess)
+                        {
+                            <p style="margin-top:var(--space-2);color:var(--color-success);font-weight:600">
+                                <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle">check_circle</span>
+                                Confirmation email resent — check your inbox.
+                            </p>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    style="margin-top:var(--space-2)"
+                                    disabled="@_resentLoading"
+                                    @onclick="HandleResend">
+                                @if (_resentLoading)
+                                {
+                                    <span class="spinner spinner-sm"></span>
+                                }
+                                Resend Confirmation Email
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <div class="alert alert-danger" style="margin-top:var(--space-3)" role="alert">
+                    <span class="material-symbols-outlined alert-icon">error</span>
+                    <div class="alert-content">@_error</div>
+                </div>
+            }
+
+            <EditForm Model="_model" OnValidSubmit="HandleLogin" class="login-form">
+                <DataAnnotationsValidator />
+
+                <FormField Label="@L["Login.Email"]" For="email" Required="true" Class="mt-3">
+                    <ChildContent>
+                        <InputWithIcon>
+                            <ChildContent>
+                                <InputText id="email" class="form-control" type="email" placeholder="you@example.com"
+                                           autocomplete="email" @bind-Value="_model.Email" />
+                            </ChildContent>
+                        </InputWithIcon>
+                        <ValidationMessage For="@(() => _model.Email)" class="form-error" />
+                    </ChildContent>
+                </FormField>
+
+                <FormField Label="@L["Login.Password"]" For="password" Required="true" Class="mt-3">
+                    <LabelAction>
+                        <a href="/forgot-password" class="text-xs">@L["Login.ForgotPassword"]</a>
+                    </LabelAction>
+                    <ChildContent>
+                        <PasswordInput Id="password" @bind-Value="_model.Password" />
+                        <ValidationMessage For="@(() => _model.Password)" class="form-error" />
+                    </ChildContent>
+                </FormField>
+
+                <div class="form-check mt-3">
+                    <input class="form-check-input" type="checkbox" id="remember" @bind="_rememberMe" />
+                    <label class="form-check-label" for="remember">@L["Login.RememberMe"]</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary login-submit mt-4" disabled="@_loading">
+                    @if (_loading)
+                    {
+                        <span class="spinner spinner-sm"></span>
+                        <span>@L["Login.SigningIn"]</span>
+                    }
+                    else
+                    {
+                        <span>@L["Login.SignIn"]</span>
+                    }
+                </button>
+            </EditForm>
+
+        </div>
+
+        <div class="card-footer login-footer">
+            <p class="text-xs">@L["Login.NoAccount"] <a href="/register">@L["Login.CreateOne"]</a></p>
+        </div>
+    </div>
+
+</div>

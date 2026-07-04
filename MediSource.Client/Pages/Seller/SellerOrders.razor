@@ -1,0 +1,159 @@
+@page "/seller/orders"
+@using Microsoft.AspNetCore.Authorization
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@attribute [Authorize(Roles = "Seller,Admin")]
+@inject IOrderRepository OrderRepository
+
+<div class="container-fluid mt-4">
+    <h1 class="fw-bold mb-1">@L["Seller.IncomingOrders"]</h1>
+    <p class="text-muted mb-4">Orders placed for your listings. Confirm pending orders to fulfil them.</p>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible">
+            @errorMessage
+            <button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order</th>
+                        <th>@L["Seller.Buyer"]</th>
+                        <th>@L["Orders.Date"]</th>
+                        <th>@L["Orders.Total"]</th>
+                        <th>@L["Orders.Status"]</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (orders == null)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status"></div>
+                            </td>
+                        </tr>
+                    }
+                    else if (!orders.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">@L["Seller.NoOrders"]</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var order in orders)
+                        {
+                            <tr>
+                                <td class="font-monospace small">@order.Id.ToString()[..8]…</td>
+                                <td>@order.BuyerName</td>
+                                <td class="text-nowrap">@order.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td class="fw-semibold">@order.TotalAmount EGP</td>
+                                <td>
+                                    <span class="badge @StatusBadge(order.Status)">@order.Status</span>
+                                </td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-secondary me-1"
+                                            @onclick="() => ToggleItems(order.Id)">
+                                        Items
+                                    </button>
+                                    <a class="btn btn-sm btn-outline-primary me-1"
+                                       href='@($"/inbox?to={Uri.EscapeDataString(order.BuyerEmail)}&subject={Uri.EscapeDataString("Re: Order " + order.Id.ToString()[..8])}")'>
+                                        @L["Product.SendMessage"]
+                                    </a>
+                                    @if (order.Status == "Pending")
+                                    {
+                                        <button class="btn btn-sm btn-success"
+                                                disabled="@(confirming == order.Id)"
+                                                @onclick="() => Confirm(order.Id)">
+                                            @if (confirming == order.Id)
+                                            {
+                                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                            }
+                                            Confirm
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+
+                            @if (expandedOrderId == order.Id)
+                            {
+                                <tr class="table-light">
+                                    <td colspan="6" class="px-4 py-3">
+                                        <table class="table table-sm mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Product</th>
+                                                    <th class="text-center">Qty</th>
+                                                    <th class="text-end">Unit Price</th>
+                                                    <th class="text-end">Subtotal</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in order.Items)
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <a href="/products/@item.ProductId">@item.ProductTitle</a>
+                                                        </td>
+                                                        <td class="text-center">@item.Quantity</td>
+                                                        <td class="text-end">@item.UnitPrice EGP</td>
+                                                        <td class="text-end">@(item.UnitPrice * item.Quantity) EGP</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<SellerOrderResponse>? orders;
+    private Guid? expandedOrderId;
+    private Guid? confirming;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        try { orders = await OrderRepository.GetSellerOrdersAsync(); }
+        catch { errorMessage = "Failed to load orders."; orders = []; }
+    }
+
+    private void ToggleItems(Guid id)
+        => expandedOrderId = expandedOrderId == id ? null : id;
+
+    private async Task Confirm(Guid id)
+    {
+        confirming = id;
+        errorMessage = null;
+
+        if (await OrderRepository.ConfirmOrderAsync(id))
+            await Load();
+        else
+            errorMessage = "Failed to confirm order. Please try again.";
+
+        confirming = null;
+    }
+
+    private static string StatusBadge(string status) => status switch
+    {
+        "Pending"   => "bg-warning text-dark",
+        "Confirmed" => "bg-success",
+        "Cancelled" => "bg-secondary",
+        _           => "bg-light text-dark"
+    };
+}

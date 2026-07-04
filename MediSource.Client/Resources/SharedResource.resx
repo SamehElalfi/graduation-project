@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="xml:space" msdata:Ordinal="2" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+
+  <!-- ── Nav ───────────────────────────────────────────────────────── -->
+  <data name="Nav.Home"            xml:space="preserve"><value>Home</value></data>
+  <data name="Nav.Inbox"           xml:space="preserve"><value>Inbox</value></data>
+  <data name="Nav.Seller"          xml:space="preserve"><value>Seller</value></data>
+  <data name="Nav.MyListings"      xml:space="preserve"><value>My Listings</value></data>
+  <data name="Nav.IncomingOrders"  xml:space="preserve"><value>Incoming Orders</value></data>
+  <data name="Nav.Buyer"           xml:space="preserve"><value>Buyer</value></data>
+  <data name="Nav.MyOrders"        xml:space="preserve"><value>My Orders</value></data>
+  <data name="Nav.Admin"           xml:space="preserve"><value>Admin</value></data>
+  <data name="Nav.Categories"      xml:space="preserve"><value>Categories</value></data>
+  <data name="Nav.Products"        xml:space="preserve"><value>Products</value></data>
+  <data name="Nav.Login"           xml:space="preserve"><value>Login</value></data>
+  <data name="Nav.Logout"          xml:space="preserve"><value>Logout</value></data>
+  <data name="Nav.ToggleNav"       xml:space="preserve"><value>Toggle navigation</value></data>
+  <data name="Nav.SwitchToArabic"  xml:space="preserve"><value>العربية</value></data>
+  <data name="Nav.SwitchToEnglish" xml:space="preserve"><value>English</value></data>
+
+  <!-- ── Common ────────────────────────────────────────────────────── -->
+  <data name="Common.Loading"      xml:space="preserve"><value>Loading…</value></data>
+  <data name="Common.Save"         xml:space="preserve"><value>Save</value></data>
+  <data name="Common.Cancel"       xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common.Delete"       xml:space="preserve"><value>Delete</value></data>
+  <data name="Common.Edit"         xml:space="preserve"><value>Edit</value></data>
+  <data name="Common.Add"          xml:space="preserve"><value>Add</value></data>
+  <data name="Common.Search"       xml:space="preserve"><value>Search</value></data>
+  <data name="Common.Close"        xml:space="preserve"><value>Close</value></data>
+  <data name="Common.Send"         xml:space="preserve"><value>Send</value></data>
+  <data name="Common.Retry"        xml:space="preserve"><value>Retry</value></data>
+  <data name="Common.Refresh"      xml:space="preserve"><value>Refresh</value></data>
+  <data name="Common.NotFound"     xml:space="preserve"><value>Not found.</value></data>
+  <data name="Common.Error"        xml:space="preserve"><value>An error occurred.</value></data>
+  <data name="Common.NoResults"    xml:space="preserve"><value>No results found.</value></data>
+  <data name="Common.Required"     xml:space="preserve"><value>Required</value></data>
+
+  <!-- ── Home ──────────────────────────────────────────────────────── -->
+  <data name="Home.Title"          xml:space="preserve"><value>Medical Products</value></data>
+  <data name="Home.SearchPlaceholder" xml:space="preserve"><value>Search products…</value></data>
+  <data name="Home.FilterCategory" xml:space="preserve"><value>All categories</value></data>
+  <data name="Home.FilterCondition" xml:space="preserve"><value>All conditions</value></data>
+  <data name="Home.ConditionNew"   xml:space="preserve"><value>New</value></data>
+  <data name="Home.ConditionUsed"  xml:space="preserve"><value>Used</value></data>
+  <data name="Home.MinPrice"       xml:space="preserve"><value>Min price</value></data>
+  <data name="Home.MaxPrice"       xml:space="preserve"><value>Max price</value></data>
+  <data name="Home.NoProducts"     xml:space="preserve"><value>No products match your filters.</value></data>
+  <data name="Home.ViewDetails"    xml:space="preserve"><value>View details</value></data>
+  <data name="Home.InStock"        xml:space="preserve"><value>in stock</value></data>
+  <data name="Home.OutOfStock"     xml:space="preserve"><value>Out of stock</value></data>
+  <data name="Home.ListedBy"       xml:space="preserve"><value>Listed by</value></data>
+
+  <!-- ── ProductDetail ─────────────────────────────────────────────── -->
+  <data name="Product.Attachments"  xml:space="preserve"><value>Attachments</value></data>
+  <data name="Product.SoldBy"       xml:space="preserve"><value>Sold by</value></data>
+  <data name="Product.Quantity"     xml:space="preserve"><value>Quantity</value></data>
+  <data name="Product.PlaceOrder"   xml:space="preserve"><value>Place Order</value></data>
+  <data name="Product.OutOfStock"   xml:space="preserve"><value>Out of Stock</value></data>
+  <data name="Product.LoginToOrder" xml:space="preserve"><value>Login to Order</value></data>
+  <data name="Product.SendMessage"  xml:space="preserve"><value>Send Message</value></data>
+  <data name="Product.LoginToContact" xml:space="preserve"><value>Login to contact seller</value></data>
+  <data name="Product.Subject"      xml:space="preserve"><value>Subject</value></data>
+  <data name="Product.Message"      xml:space="preserve"><value>Message</value></data>
+  <data name="Product.MessagePlaceholder" xml:space="preserve"><value>Ask about availability, specs, shipping…</value></data>
+  <data name="Product.MessageSent"  xml:space="preserve"><value>Message sent!</value></data>
+  <data name="Product.ViewInbox"    xml:space="preserve"><value>View inbox</value></data>
+  <data name="Product.OrderPlaced"  xml:space="preserve"><value>Order placed!</value></data>
+  <data name="Product.ViewOrders"   xml:space="preserve"><value>View orders</value></data>
+  <data name="Product.DeliveryNote" xml:space="preserve"><value>The seller will contact you shortly to confirm and arrange your delivery.</value></data>
+  <data name="Product.Listed"       xml:space="preserve"><value>Listed</value></data>
+  <data name="Product.UnitsAvailable" xml:space="preserve"><value>units available</value></data>
+  <data name="Product.UnitAvailable" xml:space="preserve"><value>unit available</value></data>
+  <data name="Product.RateAndSeller" xml:space="preserve"><value>Rate this product &amp; seller</value></data>
+  <data name="Product.SubmitReview" xml:space="preserve"><value>Submit Review</value></data>
+  <data name="Product.CustomerReviews" xml:space="preserve"><value>Customer Reviews</value></data>
+  <data name="Product.NoReviews"    xml:space="preserve"><value>No reviews yet.</value></data>
+  <data name="Product.PurchaseToReview" xml:space="preserve"><value>Purchase this product to leave the first review.</value></data>
+  <data name="Product.LoginToReview" xml:space="preserve"><value>Log in to leave a review after purchasing.</value></data>
+  <data name="Product.ReviewPlaceholder" xml:space="preserve"><value>Share your experience (optional)…</value></data>
+  <data name="Product.ReviewThankYou" xml:space="preserve"><value>Your review was submitted — thank you!</value></data>
+
+  <!-- ── AI Panel ───────────────────────────────────────────────────── -->
+  <data name="Ai.Title"            xml:space="preserve"><value>AI Usage Guide</value></data>
+  <data name="Ai.Subtitle"         xml:space="preserve"><value>Powered by AI — always consult a professional</value></data>
+  <data name="Ai.IdleText"         xml:space="preserve"><value>Get instant guidance on how to safely use {0} — including usage steps, clinical tips, and warnings.</value></data>
+  <data name="Ai.GenerateBtn"      xml:space="preserve"><value>Generate AI Guide</value></data>
+  <data name="Ai.HowToUse"         xml:space="preserve"><value>How to Use</value></data>
+  <data name="Ai.Tips"             xml:space="preserve"><value>Tips</value></data>
+  <data name="Ai.Warnings"         xml:space="preserve"><value>Warnings</value></data>
+  <data name="Ai.RelatedSearches"  xml:space="preserve"><value>Related Searches</value></data>
+  <data name="Ai.Disclaimer"       xml:space="preserve"><value>AI-generated content. Always consult a licensed healthcare professional before use.</value></data>
+  <data name="Ai.Unavailable"      xml:space="preserve"><value>AI guide unavailable</value></data>
+  <data name="Ai.UnavailableDesc"  xml:space="preserve"><value>The service is temporarily unreachable. Please try again.</value></data>
+  <data name="Ai.Regenerate"       xml:space="preserve"><value>Regenerate guide</value></data>
+  <data name="Ai.Generating"       xml:space="preserve"><value>Generating your guide…</value></data>
+  <data name="Ai.RecommendTitle"   xml:space="preserve"><value>AI Product Advisor</value></data>
+  <data name="Ai.RecommendSubtitle" xml:space="preserve"><value>Get products matched to your medical role or study</value></data>
+  <data name="Ai.RecommendIdleText" xml:space="preserve"><value>Describe your role or what you're working on and we'll find the most relevant products for you.</value></data>
+  <data name="Ai.RecommendPlaceholder" xml:space="preserve"><value>e.g. I'm a nursing student, a cardiac surgeon, a pharmacy student…</value></data>
+  <data name="Ai.RecommendBtn"     xml:space="preserve"><value>Get Recommendations</value></data>
+  <data name="Ai.RecommendLoading" xml:space="preserve"><value>Finding the best products for you…</value></data>
+  <data name="Ai.RecommendNoMatch" xml:space="preserve"><value>No products from the current list matched your profile. Try adjusting your filters or describing your need differently.</value></data>
+
+  <!-- ── Login ─────────────────────────────────────────────────────── -->
+  <data name="Login.WelcomeBack"   xml:space="preserve"><value>Welcome back</value></data>
+  <data name="Login.Subtitle"      xml:space="preserve"><value>Sign in to continue.</value></data>
+  <data name="Login.Email"         xml:space="preserve"><value>Email</value></data>
+  <data name="Login.Password"      xml:space="preserve"><value>Password</value></data>
+  <data name="Login.ForgotPassword" xml:space="preserve"><value>Forgot password?</value></data>
+  <data name="Login.RememberMe"    xml:space="preserve"><value>Remember me</value></data>
+  <data name="Login.SignIn"        xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login.SigningIn"     xml:space="preserve"><value>Signing in…</value></data>
+  <data name="Login.NoAccount"     xml:space="preserve"><value>Don't have an account?</value></data>
+  <data name="Login.CreateOne"     xml:space="preserve"><value>Create one</value></data>
+
+  <!-- ── Register ──────────────────────────────────────────────────── -->
+  <data name="Register.Title"      xml:space="preserve"><value>Create an account</value></data>
+  <data name="Register.Subtitle"   xml:space="preserve"><value>Join MediSource today.</value></data>
+  <data name="Register.FullName"   xml:space="preserve"><value>Full name</value></data>
+  <data name="Register.Email"      xml:space="preserve"><value>Email</value></data>
+  <data name="Register.Password"   xml:space="preserve"><value>Password</value></data>
+  <data name="Register.ConfirmPassword" xml:space="preserve"><value>Confirm password</value></data>
+  <data name="Register.IAmA"       xml:space="preserve"><value>I am a</value></data>
+  <data name="Register.PatientBuyer" xml:space="preserve"><value>Buyer</value></data>
+  <data name="Register.ProviderSeller" xml:space="preserve"><value>Seller</value></data>
+  <data name="Register.CreateAccount" xml:space="preserve"><value>Create account</value></data>
+  <data name="Register.CreatingAccount" xml:space="preserve"><value>Creating account…</value></data>
+  <data name="Register.AccountCreated" xml:space="preserve"><value>Account created!</value></data>
+  <data name="Register.Redirecting" xml:space="preserve"><value>Redirecting to sign in…</value></data>
+  <data name="Register.HaveAccount" xml:space="preserve"><value>Already have an account?</value></data>
+  <data name="Register.SignIn"     xml:space="preserve"><value>Sign in</value></data>
+
+  <!-- ── Inbox ─────────────────────────────────────────────────────── -->
+  <data name="Inbox.Title"         xml:space="preserve"><value>Inbox</value></data>
+  <data name="Inbox.Conversations" xml:space="preserve"><value>Conversations</value></data>
+  <data name="Inbox.NoConversations" xml:space="preserve"><value>No conversations yet.</value></data>
+  <data name="Inbox.Reply"         xml:space="preserve"><value>Reply</value></data>
+  <data name="Inbox.TypeMessage"   xml:space="preserve"><value>Type a message…</value></data>
+  <data name="Inbox.SelectConversation" xml:space="preserve"><value>Select a conversation to start messaging.</value></data>
+  <data name="Inbox.Subject"       xml:space="preserve"><value>Subject</value></data>
+  <data name="Inbox.From"          xml:space="preserve"><value>From</value></data>
+  <data name="Inbox.To"            xml:space="preserve"><value>To</value></data>
+
+  <!-- ── Orders (Buyer) ────────────────────────────────────────────── -->
+  <data name="Orders.Title"        xml:space="preserve"><value>My Orders</value></data>
+  <data name="Orders.NoOrders"     xml:space="preserve"><value>You haven't placed any orders yet.</value></data>
+  <data name="Orders.BrowseProducts" xml:space="preserve"><value>Browse products</value></data>
+  <data name="Orders.Status"       xml:space="preserve"><value>Status</value></data>
+  <data name="Orders.OrderId"      xml:space="preserve"><value>Order ID</value></data>
+  <data name="Orders.Date"         xml:space="preserve"><value>Date</value></data>
+  <data name="Orders.Total"        xml:space="preserve"><value>Total</value></data>
+  <data name="Orders.CancelOrder"  xml:space="preserve"><value>Cancel Order</value></data>
+  <data name="Orders.Cancelling"   xml:space="preserve"><value>Cancelling…</value></data>
+  <data name="Orders.ViewDetails"  xml:space="preserve"><value>View Details</value></data>
+  <data name="Orders.Pending"      xml:space="preserve"><value>Pending</value></data>
+  <data name="Orders.Confirmed"    xml:space="preserve"><value>Confirmed</value></data>
+  <data name="Orders.Cancelled"    xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Orders.Delivered"    xml:space="preserve"><value>Delivered</value></data>
+  <data name="Orders.Quantity"     xml:space="preserve"><value>Qty</value></data>
+  <data name="Orders.Price"        xml:space="preserve"><value>Price</value></data>
+  <data name="Orders.BackToOrders" xml:space="preserve"><value>Back to orders</value></data>
+  <data name="Orders.OrderDetails" xml:space="preserve"><value>Order Details</value></data>
+  <data name="Orders.OrderCancelled" xml:space="preserve"><value>Order cancelled.</value></data>
+  <data name="Orders.OrderSummary" xml:space="preserve"><value>Order Summary</value></data>
+
+  <!-- ── Seller ────────────────────────────────────────────────────── -->
+  <data name="Seller.MyProducts"   xml:space="preserve"><value>My Listings</value></data>
+  <data name="Seller.AddProduct"   xml:space="preserve"><value>Add Listing</value></data>
+  <data name="Seller.NoProducts"   xml:space="preserve"><value>You haven't listed any products yet.</value></data>
+  <data name="Seller.EditProduct"  xml:space="preserve"><value>Edit</value></data>
+  <data name="Seller.DeleteProduct" xml:space="preserve"><value>Delete</value></data>
+  <data name="Seller.ConfirmDelete" xml:space="preserve"><value>Delete this listing?</value></data>
+  <data name="Seller.IncomingOrders" xml:space="preserve"><value>Incoming Orders</value></data>
+  <data name="Seller.NoOrders"     xml:space="preserve"><value>No orders yet.</value></data>
+  <data name="Seller.Buyer"        xml:space="preserve"><value>Buyer</value></data>
+  <data name="Seller.Product"      xml:space="preserve"><value>Product</value></data>
+  <data name="Seller.UpdateStatus" xml:space="preserve"><value>Update status</value></data>
+  <data name="Seller.Title"        xml:space="preserve"><value>Title</value></data>
+  <data name="Seller.Description"  xml:space="preserve"><value>Description</value></data>
+  <data name="Seller.Price"        xml:space="preserve"><value>Price</value></data>
+  <data name="Seller.Stock"        xml:space="preserve"><value>Stock</value></data>
+  <data name="Seller.Category"     xml:space="preserve"><value>Category</value></data>
+  <data name="Seller.Condition"    xml:space="preserve"><value>Condition</value></data>
+
+  <!-- ── Admin ─────────────────────────────────────────────────────── -->
+  <data name="Admin.ManageCategories" xml:space="preserve"><value>Manage Categories</value></data>
+  <data name="Admin.ManageProducts"   xml:space="preserve"><value>Manage Products</value></data>
+  <data name="Admin.CategoryName"     xml:space="preserve"><value>Category name</value></data>
+  <data name="Admin.AddCategory"      xml:space="preserve"><value>Add Category</value></data>
+  <data name="Admin.NoCategories"     xml:space="preserve"><value>No categories yet.</value></data>
+  <data name="Admin.ConfirmDelete"    xml:space="preserve"><value>Delete this category?</value></data>
+
+  <!-- ── Common (additional) ───────────────────────────────────────── -->
+  <data name="Common.Actions"         xml:space="preserve"><value>Actions</value></data>
+  <data name="Common.SelectCategory"  xml:space="preserve"><value>Select a category…</value></data>
+
+  <!-- ── Product (additional) ──────────────────────────────────────── -->
+  <data name="Product.NotFound"       xml:space="preserve"><value>Product not found.</value></data>
+  <data name="Product.ViewPdf"        xml:space="preserve"><value>View PDF</value></data>
+  <data name="Product.OpenLink"       xml:space="preserve"><value>Open Link</value></data>
+  <data name="Product.Unavailable"    xml:space="preserve"><value>No longer available</value></data>
+
+  <!-- ── Seller (additional) ───────────────────────────────────────── -->
+  <data name="Seller.Image"           xml:space="preserve"><value>Image</value></data>
+  <data name="Seller.ImageUrl"        xml:space="preserve"><value>Paste image URL</value></data>
+  <data name="Seller.ImageUpload"     xml:space="preserve"><value>Upload file</value></data>
+  <data name="Seller.DeleteProductConfirm" xml:space="preserve"><value>Are you sure you want to delete this listing? This action cannot be undone.</value></data>
+  <data name="Seller.DeleteFailed"    xml:space="preserve"><value>Failed to delete listing.</value></data>
+
+  <!-- ── Profile ───────────────────────────────────────────────────── -->
+  <data name="Profile.Title"          xml:space="preserve"><value>My Profile</value></data>
+  <data name="Profile.FailedToLoad"   xml:space="preserve"><value>Failed to load profile.</value></data>
+  <data name="Profile.FullName"       xml:space="preserve"><value>Full Name</value></data>
+  <data name="Profile.Email"          xml:space="preserve"><value>Email</value></data>
+  <data name="Profile.Role"           xml:space="preserve"><value>Role</value></data>
+  <data name="Profile.MemberSince"    xml:space="preserve"><value>Member Since</value></data>
+  <data name="Profile.EditProfile"    xml:space="preserve"><value>Edit Profile</value></data>
+  <data name="Profile.EmailNote"      xml:space="preserve"><value>Email cannot be changed.</value></data>
+  <data name="Profile.UpdateSuccess"  xml:space="preserve"><value>Profile updated successfully.</value></data>
+  <data name="Profile.SaveChanges"    xml:space="preserve"><value>Save Changes</value></data>
+  <data name="Profile.NameRequired"   xml:space="preserve"><value>Name cannot be empty.</value></data>
+</root>

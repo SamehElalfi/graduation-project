@@ -1,0 +1,139 @@
+/* ============================================================
+   LOGIN PAGE
+   ============================================================ */
+.login-root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+    background: linear-gradient(135deg, var(--color-blue-900) 0%, var(--color-blue-700) 50%, var(--color-teal-600) 100%);
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+}
+
+.login-logo {
+    width: 32px;
+    height: 32px;
+    background: rgba(255 255 255 / 0.15);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255 255 255 / 0.2);
+}
+
+.login-brand-name {
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: #ffffff;
+    letter-spacing: var(--tracking-tight);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 360px;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255 255 255 / 0.12);
+    box-shadow: var(--shadow-xl);
+}
+
+.login-card .card-body   { padding: var(--space-5); }
+.login-card .card-footer { padding: var(--space-3) var(--space-5); }
+
+.login-header { text-align: center; }
+.login-form   { display: flex; flex-direction: column; }
+.login-submit { width: 100%; justify-content: center; gap: var(--space-2); }
+.login-footer { text-align: center; }
+
+/* ============================================================
+   REGISTER PAGE
+   ============================================================ */
+.register-card {
+    width: 100%;
+    max-width: 400px;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(255 255 255 / 0.12);
+    box-shadow: var(--shadow-xl);
+}
+
+.register-card .card-body   { padding: var(--space-5); }
+.register-card .card-footer { padding: var(--space-3) var(--space-5); }
+
+/* Role toggle */
+.role-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+}
+
+.role-btn {
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    text-align: center;
+}
+
+.role-btn:hover {
+    border-color: var(--color-primary-border);
+    color: var(--color-primary);
+    background: var(--color-primary-subtle);
+}
+
+.role-btn.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-inverse);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Success state */
+.register-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-3);
+    padding: var(--space-4) 0;
+}
+
+.register-success-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    background: var(--color-success-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-success);
+}
+
+/* ============================================================
+   SHARED AUTH UTILITIES
+   ============================================================ */
+.btn-toggle-password {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    padding: 0;
+    pointer-events: all;
+    display: flex;
+    align-items: center;
+    transition: color var(--transition-base);
+}
+.btn-toggle-password:hover { color: var(--color-text-secondary); }

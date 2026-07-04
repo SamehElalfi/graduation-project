@@ -1,0 +1,464 @@
+@page "/products/{id:guid}"
+@using Microsoft.AspNetCore.Authorization
+@using MediSource.Client.AI
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@inject IProductRepository ProductRepository
+@inject IOrderRepository OrderRepository
+@inject IMessageRepository MessageRepository
+@inject IRatingRepository RatingRepository
+@inject IAiService AiService
+
+<div class="container-fluid mt-4">
+    @if (product == null && !notFound)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+    }
+    else if (notFound)
+    {
+        <div class="alert alert-warning">@L["Product.NotFound"]</div>
+    }
+    else if (product != null)
+    {
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">@L["Nav.Products"]</a></li>
+                <li class="breadcrumb-item active">@product.Title</li>
+            </ol>
+        </nav>
+
+        <div class="row g-3">
+
+            <!-- ── Left: product info ─────────────────────────────────── -->
+            <div class="col-md-8">
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="bg-light d-flex align-items-center justify-content-center rounded-top" style="height: 300px;">
+                        @if (string.IsNullOrEmpty(product.ImageUrl))
+                        {
+                            <span class="material-symbols-outlined display-1 text-secondary">inventory_2</span>
+                        }
+                        else
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Title"
+                                 style="max-height: 300px; max-width: 100%; object-fit: contain;" />
+                        }
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex gap-2 mb-3">
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@product.CategoryName</span>
+                            <span class="badge @(product.Condition == "New" ? "bg-success" : "bg-secondary")">@product.Condition</span>
+                        </div>
+                        <h1 class="h2 fw-bold mb-1">@product.Title</h1>
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <StarRating AvgRating="product.AvgRating" Count="product.RatingCount" ShowCount="true" />
+                        </div>
+                        <p class="text-muted small mb-3">
+                            @L["Product.Listed"] @product.CreatedAt.ToString("MMM dd, yyyy")
+                        </p>
+                        <hr />
+                        <p class="lead">@product.Description</p>
+
+                        @if (product.Resources.Any())
+                        {
+                            <h5 class="mt-4 mb-3 fw-bold">
+                                <span class="material-symbols-outlined align-middle me-1" style="font-size:1.2rem;">attach_file</span>
+                                @L["Product.Attachments"]
+                            </h5>
+                            <ul class="list-group list-group-flush">
+                                @foreach (var r in product.Resources)
+                                {
+                                    <li class="list-group-item px-0 d-flex align-items-center gap-2">
+                                        @if (r.Type == "Pdf")
+                                        {
+                                            <span class="material-symbols-outlined text-danger">picture_as_pdf</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="material-symbols-outlined text-primary">link</span>
+                                        }
+                                        <a href="@r.Url" target="_blank" rel="noopener noreferrer">@(r.Type == "Pdf" ? L["Product.ViewPdf"] : L["Product.OpenLink"])</a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Right: action panels ───────────────────────────────── -->
+            <div class="col-md-4">
+                <div class="sticky-top" style="top: 2rem;">
+
+                    <!-- Order card -->
+                    <div class="card shadow-sm border-0 mb-3">
+                        <div class="card-body p-4">
+                            <div class="fs-3 fw-bold text-success mb-1">@product.Price <span class="fs-5 fw-semibold">EGP</span></div>
+                            <p class="text-muted small mb-3">
+                                @product.Stock @(product.Stock == 1 ? L["Product.UnitAvailable"] : L["Product.UnitsAvailable"])
+                            </p>
+
+                            @if (orderSuccess)
+                            {
+                                <div class="alert alert-success p-3 rounded shadow-sm">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <span class="material-symbols-outlined fs-4 text-success">check_circle</span>
+                                        <span class="fw-bold text-success-emphasis">@L["Product.OrderPlaced"]</span>
+                                    </div>
+                                    <p class="small mb-3 text-secondary-emphasis">@L["Product.DeliveryNote"]</p>
+                                    <a href="/buyer/orders" class="btn btn-sm btn-success w-100 text-white">@L["Product.ViewOrders"]</a>
+                                </div>
+                            }
+                            else if (orderError != null)
+                            {
+                                <div class="alert alert-danger py-2">@orderError</div>
+                            }
+
+                            <AuthorizeView Roles="Buyer">
+                                @if (product.Stock > 0 && !orderSuccess)
+                                {
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">@L["Product.Quantity"]</label>
+                                        <input type="number" class="form-control" min="1" max="@product.Stock" @bind="quantity" />
+                                    </div>
+                                    <button class="btn btn-primary w-100" @onclick="PlaceOrder" disabled="@isOrdering">
+                                        @if (isOrdering) { <span class="spinner-border spinner-border-sm me-2" role="status"></span> }
+                                        @L["Product.PlaceOrder"]
+                                    </button>
+                                }
+                                else if (product.Stock == 0)
+                                {
+                                    <button class="btn btn-secondary w-100" disabled>@L["Product.OutOfStock"]</button>
+                                }
+                            </AuthorizeView>
+
+                            <AuthorizeView>
+                                <NotAuthorized>
+                                    <a href="/login" class="btn btn-outline-primary w-100">@L["Product.LoginToOrder"]</a>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+                    </div>
+
+                    <!-- Seller card -->
+                    <div class="card shadow-sm border-0">
+                        <div class="card-body p-4">
+                            <p class="text-muted small fw-semibold text-uppercase mb-2" style="letter-spacing:.05em;">@L["Product.SoldBy"]</p>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="rounded-circle bg-primary-subtle d-flex align-items-center justify-content-center"
+                                     style="width:42px;height:42px;flex-shrink:0;">
+                                    <span class="material-symbols-outlined text-primary" style="font-size:1.3rem;">storefront</span>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold">@product.SellerName</div>
+                                    <StarRating AvgRating="product.SellerAvgRating" Count="product.SellerRatingCount" ShowCount="true" />
+                                </div>
+                            </div>
+
+                            <AuthorizeView>
+                                <Authorized>
+                                    @if (context.User.FindFirst("email")?.Value != product!.SellerEmail)
+                                    {
+                                    @if (!showMessageForm)
+                                    {
+                                        <button class="btn btn-outline-primary w-100 btn-sm"
+                                                @onclick="OpenMessageForm">
+                                            <span class="material-symbols-outlined align-middle me-1" style="font-size:1rem;">mail</span>
+                                            @L["Product.SendMessage"]
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        @if (msgSent)
+                                        {
+                                            <div class="alert alert-success py-2 mb-2 small">
+                                                @L["Product.MessageSent"]
+                                                <a href="/inbox">@L["Product.ViewInbox"]</a>
+                                            </div>
+                                            <button class="btn btn-outline-secondary w-100 btn-sm"
+                                                    @onclick="CloseMessageForm">
+                                                @L["Common.Close"]
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <div class="border rounded p-3 bg-light">
+                                                <div class="mb-2">
+                                                    <label class="form-label small fw-semibold mb-1">@L["Product.Subject"]</label>
+                                                    <input type="text" class="form-control form-control-sm"
+                                                           @bind="msgSubject" />
+                                                </div>
+                                                <div class="mb-2">
+                                                    <label class="form-label small fw-semibold mb-1">@L["Product.Message"]</label>
+                                                    <textarea class="form-control form-control-sm" rows="4"
+                                                              @bind="msgBody"
+                                                              placeholder="@L["Product.MessagePlaceholder"]"></textarea>
+                                                </div>
+                                                @if (msgError != null)
+                                                {
+                                                    <div class="text-danger small mb-2">@msgError</div>
+                                                }
+                                                <div class="d-flex gap-2">
+                                                    <button class="btn btn-primary btn-sm flex-grow-1"
+                                                            @onclick="SendMessage" disabled="@isSendingMsg">
+                                                        @if (isSendingMsg) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
+                                                        @L["Common.Send"]
+                                                    </button>
+                                                    <button class="btn btn-outline-secondary btn-sm"
+                                                            @onclick="CloseMessageForm">
+                                                        @L["Common.Cancel"]
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                    }
+                                </Authorized>
+                                <NotAuthorized>
+                                    <a href="/login" class="btn btn-outline-secondary w-100 btn-sm">
+                                        @L["Product.LoginToContact"]
+                                    </a>
+                                </NotAuthorized>
+                            </AuthorizeView>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── AI Support Panel ──────────────────────────────────────────────── -->
+        @if (product != null)
+        {
+            <div class="row mt-0 mb-2">
+                <div class="col-md-8">
+                    <AiSupportPanel ProductTitle="@product.Title"
+                                    ProductDescription="@product.Description"
+                                    Category="@product.CategoryName"
+                                    Condition="@product.Condition" />
+                </div>
+            </div>
+        }
+
+        <!-- ── Reviews ──────────────────────────────────────────────────── -->
+        <div class="row mt-2 mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+
+                        <!-- Title + avg -->
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <h5 class="fw-bold mb-0">@L["Product.CustomerReviews"]</h5>
+                            @if (ratings != null && ratings.Count > 0)
+                            {
+                                <span class="fw-bold text-warning">@(product?.AvgRating.ToString("0.0") ?? "0.0")</span>
+                                <StarRating AvgRating="product?.AvgRating ?? 0" Count="0" ShowCount="false" />
+                                <span class="text-muted small">@ratings.Count review@(ratings.Count == 1 ? "" : "s")</span>
+                            }
+                        </div>
+
+                        @if (ratings == null)
+                        {
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Write a review form -->
+                            @if (ratings.CanRate && !ratingSubmitted)
+                            {
+                                <div class="bg-light rounded-3 p-3 mb-4">
+                                    <p class="fw-semibold small mb-2">@L["Product.RateAndSeller"]</p>
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <StarRating Interactive="true" Value="ratingStars"
+                                                    OnRate="s => ratingStars = s" ShowCount="false" />
+                                        @if (ratingStars > 0)
+                                        {
+                                            <span class="text-muted small">
+                                                @(ratingStars switch { 1=>"Poor", 2=>"Fair", 3=>"Good", 4=>"Very good", _=>"Excellent" })
+                                            </span>
+                                        }
+                                    </div>
+                                    <textarea class="form-control form-control-sm mb-2" rows="3"
+                                              placeholder="@L["Product.ReviewPlaceholder"]"
+                                              @bind="ratingComment"></textarea>
+                                    @if (ratingError != null)
+                                    {
+                                        <p class="text-danger small mb-2">@ratingError</p>
+                                    }
+                                    <button class="btn btn-primary btn-sm" @onclick="SubmitRating"
+                                            disabled="@(isSubmittingRating || ratingStars == 0)">
+                                        @if (isSubmittingRating) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
+                                        @L["Product.SubmitReview"]
+                                    </button>
+                                </div>
+                            }
+                            else if (ratingSubmitted)
+                            {
+                                <div class="alert alert-success py-2 small mb-4">@L["Product.ReviewThankYou"]</div>
+                            }
+
+                            <!-- Reviews list -->
+                            @if (!ratings.Items.Any())
+                            {
+                                <p class="text-muted small mb-0">@L["Product.NoReviews"]
+                                    @if (!ratings.CanRate && !ratings.HasRated)
+                                    {
+                                        <AuthorizeView>
+                                            <Authorized><span>@L["Product.PurchaseToReview"]</span></Authorized>
+                                            <NotAuthorized><span>@L["Product.LoginToReview"]</span></NotAuthorized>
+                                        </AuthorizeView>
+                                    }
+                                </p>
+                            }
+                            else
+                            {
+                                @foreach (var r in ratings.Items)
+                                {
+                                    <div class="d-flex gap-3 py-3 border-top">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                                             style="width:36px;height:36px;background:@AvatarColor(r.ReviewerName);color:#fff;font-size:.8rem;font-weight:600;">
+                                            @Initials(r.ReviewerName)
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="fw-semibold small">@r.ReviewerName</span>
+                                                <StarRating AvgRating="r.Stars" Count="0" ShowCount="false" />
+                                                <span class="text-muted small ms-auto">@r.CreatedAt.ToString("MMM d, yyyy")</span>
+                                            </div>
+                                            @if (!string.IsNullOrWhiteSpace(r.Comment))
+                                            {
+                                                <p class="mb-0 small">@r.Comment</p>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    }
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [SupplyParameterFromQuery] public bool Contact { get; set; }
+
+    private ProductDetailResponse? product;
+    private bool notFound;
+
+    // Order
+    private int quantity = 1;
+    private bool isOrdering;
+    private bool orderSuccess;
+    private string? orderError;
+
+    // Messaging
+    private bool showMessageForm;
+    private bool msgSent;
+    private bool isSendingMsg;
+    private string msgSubject = "";
+    private string msgBody = "";
+    private string? msgError;
+
+    // Ratings
+    private ProductRatingsResponse? ratings;
+    private int ratingStars;
+    private string? ratingComment;
+    private bool isSubmittingRating;
+    private bool ratingSubmitted;
+    private string? ratingError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await ProductRepository.GetProductAsync(Id);
+        if (product == null) { notFound = true; return; }
+
+        msgSubject = $"Inquiry: {product.Title}";
+        if (Contact) showMessageForm = true;
+
+        ratings = await RatingRepository.GetProductRatingsAsync(Id);
+    }
+
+    private void OpenMessageForm()
+    {
+        showMessageForm = true;
+        msgSent  = false;
+        msgError = null;
+    }
+
+    private void CloseMessageForm()
+    {
+        showMessageForm = false;
+        msgSent  = false;
+        msgBody  = "";
+        msgError = null;
+    }
+
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(msgBody)) { msgError = "Message cannot be empty."; return; }
+
+        isSendingMsg = true;
+        msgError     = null;
+
+        var (ok, err) = await MessageRepository.SendAsync(
+            new SendMessageRequest(product!.SellerEmail, msgSubject, msgBody));
+
+        if (ok) msgSent = true;
+        else    msgError = err;
+
+        isSendingMsg = false;
+    }
+
+    private async Task SubmitRating()
+    {
+        if (ratingStars is < 1 or > 5) { ratingError = "Please select a star rating."; return; }
+        isSubmittingRating = true;
+        ratingError = null;
+
+        var ok = await RatingRepository.SubmitAsync(new SubmitRatingRequest(Id, ratingStars, ratingComment));
+        if (ok)
+        {
+            ratingSubmitted = true;
+            ratings = await RatingRepository.GetProductRatingsAsync(Id);
+            product  = await ProductRepository.GetProductAsync(Id);
+        }
+        else ratingError = "Failed to submit rating. Please try again.";
+
+        isSubmittingRating = false;
+    }
+
+    private static string Initials(string name) =>
+        string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                          .Take(2).Select(p => char.ToUpper(p[0])));
+
+    private static string AvatarColor(string name)
+    {
+        string[] colors = ["#6366f1","#0ea5e9","#10b981","#f59e0b","#ef4444","#8b5cf6","#ec4899"];
+        return colors[Math.Abs(name.GetHashCode()) % colors.Length];
+    }
+
+    private async Task PlaceOrder()
+    {
+        isOrdering = true;
+        orderError = null;
+
+        var (success, error) = await OrderRepository.PlaceOrderAsync(new PlaceOrderRequest(Id, quantity));
+        if (success)
+        {
+            orderSuccess = true;
+            product = await ProductRepository.GetProductAsync(Id);
+        }
+        else orderError = error;
+
+        isOrdering = false;
+    }
+}

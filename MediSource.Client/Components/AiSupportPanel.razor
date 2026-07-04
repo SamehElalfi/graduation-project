@@ -1,0 +1,202 @@
+@using MediSource.Client.AI
+@inject IAiService AiService
+
+<div class="card ai-panel">
+
+    <!-- ── Header ──────────────────────────────────────────────────── -->
+    <div class="card-header ai-panel__header">
+        <div class="ai-panel__header-left">
+            <div class="ai-panel__icon-wrap">
+                <span class="material-symbols-outlined">auto_awesome</span>
+            </div>
+            <div>
+                <p class="text-overline" style="margin:0;">@L["Ai.Title"]</p>
+                <p class="ai-panel__subtitle">@L["Ai.Subtitle"]</p>
+            </div>
+        </div>
+
+        @if (guidance != null && !isLoading)
+        {
+            <button class="btn btn-ghost btn-icon btn-sm ai-panel__refresh"
+                    @onclick="Generate" title="@L["Ai.Regenerate"]" id="ai-refresh-btn">
+                <span class="material-symbols-outlined" style="font-size:1rem;">refresh</span>
+            </button>
+        }
+    </div>
+
+    <!-- ── Body ────────────────────────────────────────────────────── -->
+    <div class="card-body ai-panel__body">
+
+        <!-- Idle -->
+        @if (!hasGenerated && !isLoading)
+        {
+            <div class="ai-panel__idle">
+                <div class="ai-panel__idle-icon">
+                    <span class="material-symbols-outlined">psychology</span>
+                </div>
+                <p class="ai-panel__idle-text">
+                    @((MarkupString)L["Ai.IdleText", $"<strong>{ProductTitle}</strong>"].Value)
+                </p>
+                <button class="btn btn-primary ai-panel__generate-btn"
+                        @onclick="Generate" id="ai-generate-btn">
+                    <span class="material-symbols-outlined" style="font-size:1rem;">auto_awesome</span>
+                    @L["Ai.GenerateBtn"]
+                </button>
+            </div>
+        }
+
+        <!-- Loading skeleton -->
+        @if (isLoading)
+        {
+            <div class="ai-panel__skeleton" aria-label="Generating AI guide…" aria-busy="true">
+                <p class="ai-panel__skeleton-label">
+                    <span class="material-symbols-outlined" style="font-size:.85rem;vertical-align:middle;">auto_awesome</span>
+                    @L["Ai.Generating"]
+                </p>
+                <div class="ai-skeleton-block">
+                    <div class="skeleton skeleton-text" style="width:35%;height:.6rem;margin-bottom:.75rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:100%;height:.75rem;margin-bottom:.4rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:90%;height:.75rem;margin-bottom:.4rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:74%;height:.75rem;"></div>
+                </div>
+                <div class="ai-skeleton-block">
+                    <div class="skeleton skeleton-text" style="width:25%;height:.6rem;margin-bottom:.75rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:96%;height:.7rem;margin-bottom:.35rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:82%;height:.7rem;margin-bottom:.35rem;"></div>
+                    <div class="skeleton skeleton-text" style="width:62%;height:.7rem;"></div>
+                </div>
+            </div>
+        }
+
+        <!-- Error -->
+        @if (hasError && !isLoading)
+        {
+            <div class="alert alert-warning">
+                <span class="material-symbols-outlined alert-icon" style="font-size:1.1rem;">cloud_off</span>
+                <div class="alert-content">
+                    <p class="alert-title">@L["Ai.Unavailable"]</p>
+                    <p style="margin:0 0 .6rem;">@L["Ai.UnavailableDesc"]</p>
+                    <button class="btn btn-sm btn-outline" @onclick="Generate" id="ai-retry-btn">
+                        <span class="material-symbols-outlined" style="font-size:.9rem;">refresh</span>
+                        @L["Common.Retry"]
+                    </button>
+                </div>
+            </div>
+        }
+
+        <!-- Guidance content -->
+        @if (guidance != null && !isLoading)
+        {
+            <div class="ai-panel__content">
+
+                <!-- How to Use -->
+                <div class="ai-section">
+                    <p class="text-overline ai-section__label">
+                        <span class="material-symbols-outlined" style="font-size:.9rem;vertical-align:middle;">menu_book</span>
+                        @L["Ai.HowToUse"]
+                    </p>
+                    <div class="ai-howto-card">
+                        <p class="ai-section__body">@guidance.HowToUse</p>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                @if (guidance.Tips.Any())
+                {
+                    <div class="ai-section">
+                        <p class="text-overline ai-section__label ai-section__label--teal">
+                            <span class="material-symbols-outlined" style="font-size:.9rem;vertical-align:middle;">tips_and_updates</span>
+                            @L["Ai.Tips"]
+                        </p>
+                        <ul class="ai-list">
+                            @foreach (var tip in guidance.Tips)
+                            {
+                                <li class="ai-list__item">
+                                    <span class="ai-list__dot"></span>
+                                    <span>@tip</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                <!-- Warnings -->
+                @if (guidance.Warnings.Any())
+                {
+                    <div class="alert alert-warning ai-warning-block">
+                        <span class="material-symbols-outlined alert-icon" style="font-size:1rem;">warning_amber</span>
+                        <div class="alert-content">
+                            <p class="alert-title" style="margin-bottom:.4rem;">@L["Ai.Warnings"]</p>
+                            <ul class="ai-list" style="margin:0;">
+                                @foreach (var w in guidance.Warnings)
+                                {
+                                    <li class="ai-list__item" style="color:var(--color-amber-600);">
+                                        <span class="ai-list__dot" style="background:var(--color-warning);"></span>
+                                        <span>@w</span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                }
+
+                <!-- Search Terms -->
+                @if (guidance.SuggestedSearchTerms.Any())
+                {
+                    <div class="ai-section ai-section--last">
+                        <p class="text-overline ai-section__label ai-section__label--blue">
+                            <span class="material-symbols-outlined" style="font-size:.9rem;vertical-align:middle;">manage_search</span>
+                            @L["Ai.RelatedSearches"]
+                        </p>
+                        <div class="ai-pills">
+                            @foreach (var term in guidance.SuggestedSearchTerms)
+                            {
+                                <a href="/?search=@Uri.EscapeDataString(term)"
+                                   class="badge badge-primary ai-pill"
+                                   id="ai-search-@term.Replace(" ", "-").ToLowerInvariant()">
+                                    <span class="material-symbols-outlined" style="font-size:.7rem;">search</span>
+                                    @term
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <!-- Disclaimer -->
+                <p class="ai-disclaimer">
+                    <span class="material-symbols-outlined" style="font-size:.8rem;vertical-align:middle;">info</span>
+                    @L["Ai.Disclaimer"]
+                </p>
+
+            </div>
+        }
+
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ProductTitle       { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string ProductDescription { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Category           { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Condition          { get; set; } = string.Empty;
+
+    private ProductGuidance? guidance;
+    private bool isLoading;
+    private bool hasGenerated;
+    private bool hasError;
+
+    private async Task Generate()
+    {
+        isLoading    = true;
+        hasError     = false;
+        hasGenerated = true;
+        guidance     = null;
+        StateHasChanged();
+
+        guidance = await AiService.GetProductGuidanceAsync(
+            ProductTitle, ProductDescription, Category, Condition);
+
+        if (guidance is null) hasError = true;
+        isLoading = false;
+    }
+}

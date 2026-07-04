@@ -1,0 +1,198 @@
+@page "/"
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@inject ICategoryRepository CategoryRepository
+@inject IProductRepository ProductRepository
+
+<div class="container-fluid mt-4">
+    <div class="row g-4">
+        <!-- Categories Sidebar -->
+        <div class="col-md-3 col-lg-2 col-xl-2">
+            <div class="card shadow-sm border-0 mb-4 sticky-top" style="top: 2rem;">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold mb-3 d-flex align-items-center">
+                        <span class="material-symbols-outlined me-2">category</span>
+                        @L["Nav.Categories"]
+                    </h5>
+                    <div class="list-group list-group-flush">
+                        @if (categories == null)
+                        {
+                            <div class="text-center py-3">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                            </div>
+                        }
+                        else
+                        { 
+                            <button class="list-group-item list-group-item-action @(selectedCategoryId == null ? "active" : "") rounded"
+                                    @onclick="() => SelectCategory(null)">
+                                @L["Home.FilterCategory"]
+                            </button>
+                            @foreach (var category in categories)
+                            {
+                                <button class="list-group-item list-group-item-action @(selectedCategoryId == category.Id ? "active" : "") rounded"
+                                        @onclick="() => SelectCategory(category.Id)">
+                                    @category.Name
+                                </button>
+                            }
+                        }
+                    </div>
+
+                    <AuthorizeView Roles="Admin">
+                        <div class="mt-4 pt-3 border-top">
+                            <a href="/admin/categories" class="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center mb-2">
+                                <span class="material-symbols-outlined me-2" style="font-size: 1.2rem;">settings</span>
+                                @L["Admin.ManageCategories"]
+                            </a>
+                            <a href="/admin/products" class="btn btn-outline-primary btn-sm w-100 d-flex align-items-center justify-content-center">
+                                <span class="material-symbols-outlined me-2" style="font-size: 1.2rem;">inventory_2</span>
+                                @L["Admin.ManageProducts"]
+                            </a>
+                        </div>
+                    </AuthorizeView>
+
+                    <AuthorizeView Roles="Seller">
+                        <div class="mt-4 pt-3 border-top">
+                            <a href="/seller/products" class="btn btn-outline-success btn-sm w-100 d-flex align-items-start justify-content-start mb-2">
+                                <span class="material-symbols-outlined me-2" style="font-size: 1.2rem;">storefront</span>
+                                @L["Seller.MyProducts"]
+                            </a>
+                            <a href="/seller/orders" class="btn btn-outline-success btn-sm w-100 d-flex align-items-start justify-content-start">
+                                <span class="material-symbols-outlined me-2" style="font-size: 1.2rem;">receipt_long</span>
+                                @L["Seller.IncomingOrders"]
+                            </a>
+                        </div>
+                    </AuthorizeView>
+
+                    <AuthorizeView Roles="Buyer">
+                        <div class="mt-4 pt-3 border-top">
+                            <a href="/buyer/orders" class="btn btn-outline-success btn-sm w-100 d-flex align-items-center justify-content-center">
+                                <span class="material-symbols-outlined me-2" style="font-size: 1.2rem;">receipt_long</span>
+                                @L["Orders.Title"]
+                            </a>
+                        </div>
+                    </AuthorizeView>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Main Area -->
+        <div class="col-md-9 col-lg-10 col-xl-10">
+            <!-- Search & Filters -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-5">
+                            <label class="form-label small text-muted mb-1">@L["Common.Search"]</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><span class="material-symbols-outlined" style="font-size:1.1rem; height: 1.6rem;">search</span></span>
+                                <input type="text" class="form-control" placeholder="@L["Home.SearchPlaceholder"]"
+                                       @bind="searchText" @bind:event="oninput" @onkeyup="OnSearchKeyUp" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small text-muted mb-1">@L["Seller.Condition"]</label>
+                            <select class="form-select" @bind="selectedCondition" @bind:after="ApplyFilters">
+                                <option value="">@L["Home.FilterCondition"]</option>
+                                <option value="New">@L["Home.ConditionNew"]</option>
+                                <option value="Used">@L["Home.ConditionUsed"]</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted mb-1">@L["Home.MinPrice"]</label>
+                            <input type="number" class="form-control" min="0" @bind="minPrice" @bind:after="ApplyFilters" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small text-muted mb-1">@L["Home.MaxPrice"]</label>
+                            <input type="number" class="form-control" min="0" @bind="maxPrice" @bind:after="ApplyFilters" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (products != null)
+            {
+                <AiRecommendationsPanel Products="products" />
+            }
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold">@L["Home.Title"]</h2>
+                @if (products != null)
+                {
+                    <div class="text-muted small">
+                        Showing @products.Count() product@(products.Count() == 1 ? "" : "s")
+                        @(selectedCategoryId != null ? $" in {categories?.FirstOrDefault(c => c.Id == selectedCategoryId)?.Name}" : "")
+                    </div>
+                }
+            </div>
+
+            <div class="row g-3">
+                @if (products == null)
+                {
+                    @for (int i = 0; i < 6; i++)
+                    {
+                        <div class="col-sm-6 col-md-3">
+                            <div class="card h-100 shadow-sm border-0 animate-pulse">
+                                <div class="bg-light p-5 text-center rounded-top" style="height: 180px;"></div>
+                                <div class="card-body">
+                                    <div class="bg-light mb-2 rounded" style="height: 20px; width: 60px;"></div>
+                                    <div class="bg-light mb-2 rounded" style="height: 24px;"></div>
+                                    <div class="bg-light mb-3 rounded" style="height: 40px;"></div>
+                                    <div class="d-flex justify-content-between">
+                                        <div class="bg-light rounded" style="height: 24px; width: 60px;"></div>
+                                        <div class="bg-light rounded" style="height: 30px; width: 80px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else if (!products.Any())
+                {
+                    <div class="col-12 text-center py-5">
+                        <span class="material-symbols-outlined display-1 text-muted">search_off</span>
+                        <h4 class="mt-3 text-muted">@L["Home.NoProducts"]</h4>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var product in products)
+                    {
+                        <div class="col-sm-6 col-md-3">
+                            <div class="card h-100 shadow-sm border-0 product-card transition-all">
+                                <div class="bg-light d-flex align-items-center justify-content-center rounded-top position-relative" 
+                                     style="height: 180px; @(string.IsNullOrEmpty(product.ImageUrl) ? "" : $"background-image: url('{product.ImageUrl}'); background-size: cover; background-position: center;")">
+                                    @if (string.IsNullOrEmpty(product.ImageUrl))
+                                    {
+                                        <span class="material-symbols-outlined display-4 text-secondary">inventory_2</span>
+                                    }
+                                    @if (product.Condition == "New")
+                                    {
+                                        <span class="position-absolute top-0 end-0 m-2 badge rounded-pill bg-success shadow-sm">@L["Home.ConditionNew"]</span>
+                                    }
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <div class="mb-2">
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">@product.CategoryName</span>
+                                    </div>
+                                    <h5 class="card-title fw-bold mb-1">@product.Title</h5>
+                                    <div class="mb-1">
+                                        <StarRating AvgRating="product.AvgRating" Count="product.RatingCount" ShowCount="true" />
+                                    </div>
+                                    <p class="card-text text-muted small mb-1" style="height: 3rem; overflow: hidden;">@product.Description</p>
+                                    <p class="text-muted small mb-3">
+                                        <span class="material-symbols-outlined align-middle" style="font-size:.95rem;">storefront</span>
+                                        @product.SellerName
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center mt-auto">
+                                        <span class="fs-5 fw-bold text-success">@product.Price EGP</span>
+                                        <a href="/products/@product.Id" class="btn btn-primary btn-sm rounded-pill px-3">@L["Home.ViewDetails"]</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>

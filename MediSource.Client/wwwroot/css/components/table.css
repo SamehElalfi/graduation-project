@@ -1,0 +1,45 @@
+/* ============================================================
+   TABLE
+   ============================================================ */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table thead th {
+  font-weight: var(--font-semibold);
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface-raised);
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.table tbody tr:last-child td { border-bottom: none; }
+
+.table-striped tbody tr:nth-child(even) {
+  background-color: var(--color-surface-raised);
+}
+
+.table-hover tbody tr {
+  transition: background-color var(--transition-base);
+}
+.table-hover tbody tr:hover {
+  background-color: var(--color-primary-subtle);
+}

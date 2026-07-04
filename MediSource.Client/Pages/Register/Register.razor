@@ -1,0 +1,140 @@
+@page "/register"
+@layout EmptyLayout
+
+<div class="login-root">
+
+    <LoginBrand />
+
+    <div class="register-card card">
+        <div class="card-body">
+
+            @if (_success)
+            {
+                <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-3);text-align:center;padding:var(--space-2) 0">
+                    <div class="register-success-icon">
+                        <span class="material-symbols-outlined" style="font-size:22px">mark_email_unread</span>
+                    </div>
+                    <div>
+                        <p class="heading-5">Check your inbox</p>
+                        <p class="text-muted" style="margin-top:var(--space-1)">
+                            We've sent a confirmation link to <strong>@_successEmail</strong>.<br />
+                            Click the link in the email to activate your account.
+                        </p>
+                    </div>
+                    <a href="/login" class="btn btn-outline-secondary btn-sm" style="margin-top:var(--space-1)">Back to Login</a>
+                </div>
+            }
+            else
+            {
+                <div class="login-header">
+                    <h1 class="heading-4">@L["Register.Title"]</h1>
+                    <p class="text-muted" style="margin-top:var(--space-1)">@L["Register.Subtitle"]</p>
+                </div>
+
+                @if (_errors.Count > 0)
+                {
+                    <div class="alert alert-danger" style="margin-top:var(--space-3)" role="alert">
+                        <span class="material-symbols-outlined alert-icon">error</span>
+                        <div class="alert-content">
+                            @foreach (var e in _errors) { <div>@e</div> }
+                        </div>
+                    </div>
+                }
+
+                <EditForm Model="_model" OnValidSubmit="HandleRegister" class="login-form">
+                    <DataAnnotationsValidator />
+
+                    <FormField Label="@L["Register.FullName"]" For="fullname" Required="true" Class="mt-3">
+                        <ChildContent>
+                            <InputWithIcon>
+                                <Prefix>
+                                    <span class="material-symbols-outlined">person</span>
+                                </Prefix>
+                                <ChildContent>
+                                    <InputText id="fullname"
+                                               class="form-control has-prefix"
+                                               placeholder="Jane Smith"
+                                               autocomplete="name"
+                                               @bind-Value="_model.FullName" />
+                                </ChildContent>
+                            </InputWithIcon>
+                            <ValidationMessage For="@(() => _model.FullName)" class="form-error" />
+                        </ChildContent>
+                    </FormField>
+
+                    <FormField Label="@L["Register.Email"]" For="email" Required="true" Class="mt-3">
+                        <ChildContent>
+                            <InputWithIcon>
+                                <Prefix>
+                                    <span class="material-symbols-outlined">mail</span>
+                                </Prefix>
+                                <ChildContent>
+                                    <InputText id="email"
+                                               class="form-control has-prefix"
+                                               type="email"
+                                               placeholder="you@example.com"
+                                               autocomplete="email"
+                                               @bind-Value="_model.Email" />
+                                </ChildContent>
+                            </InputWithIcon>
+                            <ValidationMessage For="@(() => _model.Email)" class="form-error" />
+                        </ChildContent>
+                    </FormField>
+
+                    <FormField Label="@L["Register.Password"]" For="password" Required="true" Class="mt-3">
+                        <ChildContent>
+                            <PasswordInput Id="password"
+                                           Autocomplete="new-password"
+                                           @bind-Value="_model.Password" />
+                            <ValidationMessage For="@(() => _model.Password)" class="form-error" />
+                        </ChildContent>
+                    </FormField>
+
+                    <FormField Label="@L["Register.ConfirmPassword"]" For="confirm" Required="true" Class="mt-3">
+                        <ChildContent>
+                            <PasswordInput Id="confirm"
+                                           Autocomplete="new-password"
+                                           @bind-Value="_model.ConfirmPassword" />
+                            <ValidationMessage For="@(() => _model.ConfirmPassword)" class="form-error" />
+                        </ChildContent>
+                    </FormField>
+
+                    <FormField Label="@L["Register.IAmA"]" Class="mt-3">
+                        <ChildContent>
+                            <div class="role-toggle">
+                                <button type="button"
+                                        class="role-btn @(_model.Role == "Buyer" ? "active" : "")"
+                                        @onclick='() => _model.Role = "Buyer"'>
+                                    @L["Register.PatientBuyer"]
+                                </button>
+                                <button type="button"
+                                        class="role-btn @(_model.Role == "Seller" ? "active" : "")"
+                                        @onclick='() => _model.Role = "Seller"'>
+                                    @L["Register.ProviderSeller"]
+                                </button>
+                            </div>
+                        </ChildContent>
+                    </FormField>
+
+                    <button type="submit" class="btn btn-primary login-submit mt-4" disabled="@_loading">
+                        @if (_loading)
+                        {
+                            <span class="spinner spinner-sm"></span>
+                            <span>@L["Register.CreatingAccount"]</span>
+                        }
+                        else
+                        {
+                            <span>@L["Register.CreateAccount"]</span>
+                        }
+                    </button>
+                </EditForm>
+            }
+
+        </div>
+
+        <div class="card-footer login-footer">
+            <p class="text-xs">@L["Register.HaveAccount"] <a href="/login">@L["Register.SignIn"]</a></p>
+        </div>
+    </div>
+
+</div>

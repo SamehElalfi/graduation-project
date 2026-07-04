@@ -1,0 +1,21 @@
+/* ============================================================
+   MediSource Design System — entry point
+   Import order matters: tokens first, then reset, then components
+   ============================================================ */
+@import url('components/tokens.css');
+@import url('components/reset.css');
+@import url('components/typography.css');
+@import url('components/buttons.css');
+@import url('components/forms.css');
+@import url('components/card.css');
+@import url('components/badge.css');
+@import url('components/alert.css');
+@import url('components/avatar.css');
+@import url('components/divider.css');
+@import url('components/spinner.css');
+@import url('components/skeleton.css');
+@import url('components/table.css');
+@import url('components/utilities.css');
+
+/* Pages */
+@import url('components/login.css');

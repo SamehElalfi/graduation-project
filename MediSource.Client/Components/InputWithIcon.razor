@@ -1,0 +1,17 @@
+<div class="input-group">
+    @if (Prefix != null)
+    {
+        <span class="input-group-prefix">@Prefix</span>
+    }
+    @ChildContent
+    @if (Suffix != null)
+    {
+        @Suffix
+    }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? Prefix { get; set; }
+    [Parameter] public RenderFragment? Suffix { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; } = default!;
+}

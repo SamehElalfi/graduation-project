@@ -1,0 +1,325 @@
+@page "/seller/products"
+@using Microsoft.AspNetCore.Authorization
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@attribute [Authorize(Roles = "Seller,Admin")]
+@inject IProductRepository ProductRepository
+@inject ICategoryRepository CategoryRepository
+@inject IResourceRepository ResourceRepository
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">@L["Seller.MyProducts"]</h1>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible">
+            @errorMessage
+            <button type="button" class="btn-close" @onclick="() => errorMessage = null"></button>
+        </div>
+    }
+
+    <!-- Add / Edit form -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-body">
+            <h5 class="card-title fw-semibold mb-3">@(editingProductId == null ? L["Seller.AddProduct"] : L["Common.Edit"])</h5>
+            <EditForm Model="@model" OnValidSubmit="HandleSubmit" class="row g-3">
+                <DataAnnotationsValidator />
+
+                <div class="col-md-6">
+                    <label class="form-label">@L["Seller.Title"]</label>
+                    <InputText class="form-control" @bind-Value="model.Title" />
+                    <ValidationMessage For="@(() => model.Title)" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L["Seller.Price"]</label>
+                    <InputNumber class="form-control" @bind-Value="model.Price" />
+                    <ValidationMessage For="@(() => model.Price)" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">@L["Seller.Stock"]</label>
+                    <InputNumber class="form-control" @bind-Value="model.Stock" />
+                    <ValidationMessage For="@(() => model.Stock)" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">@L["Seller.Category"]</label>
+                    <InputSelect class="form-select" @bind-Value="model.CategoryId">
+                        <option value="">@L["Common.SelectCategory"]</option>
+                        @if (categories != null)
+                        {
+                            @foreach (var cat in categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => model.CategoryId)" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">@L["Seller.Condition"]</label>
+                    <InputSelect class="form-select" @bind-Value="model.Condition">
+                        <option value="New">@L["Home.ConditionNew"]</option>
+                        <option value="Used">@L["Home.ConditionUsed"]</option>
+                    </InputSelect>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">@L["Seller.Image"]</label>
+                    <div class="input-group">
+                        <InputSelect class="form-select" @bind-Value="imageInputType" style="max-width: 140px;">
+                            <option value="Link">@L["Seller.ImageUrl"]</option>
+                            <option value="Upload">@L["Seller.ImageUpload"]</option>
+                        </InputSelect>
+                        @if (imageInputType == "Link")
+                        {
+                            <InputText class="form-control" placeholder="@L["Seller.ImageUrl"]" @bind-Value="model.ImageUrl" />
+                        }
+                        else
+                        {
+                            <InputFile class="form-control" OnChange="HandleImageSelected" accept="image/*" />
+                        }
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(model.ImageUrl) && imageInputType == "Link")
+                    {
+                        <div class="mt-2">
+                            <img src="@model.ImageUrl" alt="Preview" style="height: 100px; object-fit: cover; border-radius: 8px;" />
+                        </div>
+                    }
+                </div>
+                <div class="col-12">
+                    <label class="form-label">@L["Seller.Description"]</label>
+                    <InputTextArea class="form-control" @bind-Value="model.Description" rows="3" />
+                    <ValidationMessage For="@(() => model.Description)" />
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
+                        @if (isSubmitting) { <span class="spinner-border spinner-border-sm me-2" role="status"></span> }
+                        @(editingProductId == null ? L["Seller.AddProduct"] : L["Common.Save"])
+                    </button>
+                    @if (editingProductId != null)
+                    {
+                        <button type="button" class="btn btn-outline-secondary ms-2" @onclick="CancelEdit">@L["Common.Cancel"]</button>
+                    }
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    <!-- Delete confirmation modal -->
+    @if (deleteConfirmProductId != null)
+    {
+        <div class="modal fade show d-block" tabindex="-1" style="background:rgba(0,0,0,0.4);">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-semibold">@L["Common.Delete"] — @deleteConfirmProductTitle</h5>
+                        <button type="button" class="btn-close" @onclick="CancelDelete"></button>
+                    </div>
+                    <div class="modal-body text-muted">
+                        @L["Seller.DeleteProductConfirm"]
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button class="btn btn-outline-secondary" @onclick="CancelDelete">@L["Common.Cancel"]</button>
+                        <button class="btn btn-danger" @onclick="ExecuteDelete" disabled="@isDeleting">
+                            @if (isDeleting) { <span class="spinner-border spinner-border-sm me-2" role="status"></span> }
+                            @L["Common.Delete"]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Products table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>@L["Seller.Title"]</th>
+                        <th>@L["Seller.Category"]</th>
+                        <th>@L["Seller.Price"]</th>
+                        <th>@L["Seller.Stock"]</th>
+                        <th>@L["Seller.Condition"]</th>
+                        <th class="text-end">@L["Common.Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (products == null)
+                    {
+                        <tr><td colspan="6" class="text-center py-4"><div class="spinner-border text-primary" role="status"></div></td></tr>
+                    }
+                    else if (!products.Any())
+                    {
+                        <tr><td colspan="6" class="text-center py-4 text-muted">@L["Seller.NoProducts"]</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var p in products)
+                        {
+                            <tr>
+                                <td class="align-middle fw-semibold">@p.Title</td>
+                                <td class="align-middle"><span class="badge bg-info text-dark">@p.CategoryName</span></td>
+                                <td class="align-middle">@p.Price EGP</td>
+                                <td class="align-middle">@p.Stock</td>
+                                <td class="align-middle">
+                                    <span class="badge @(p.Condition == "New" ? "bg-success" : "bg-secondary")">@(p.Condition == "New" ? L["Home.ConditionNew"] : L["Home.ConditionUsed"])</span>
+                                </td>
+                                <td class="text-end align-middle">
+                                    <button class="btn btn-sm btn-outline-secondary me-1" @onclick="() => ToggleResources(p.Id)">
+                                        @L["Product.Attachments"]
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => StartEdit(p)">@L["Common.Edit"]</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => ConfirmDelete(p.Id, p.Title)">@L["Common.Delete"]</button>
+                                </td>
+                            </tr>
+                            @if (resourcePanelProductId == p.Id)
+                            {
+                                <tr>
+                                    <td colspan="6" class="bg-light p-3">
+                                        <ResourcePanel ProductId="p.Id"
+                                                       ResourceRepository="ResourceRepository"
+                                                       OnError="msg => errorMessage = msg" />
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<ProductResponse>? products;
+    private IEnumerable<CategoryResponse>? categories;
+    private ProductFormModel model = new();
+    private string? errorMessage;
+    private bool isSubmitting;
+    private Guid? editingProductId;
+    private Guid? resourcePanelProductId;
+    private string imageInputType = "Link";
+    private Microsoft.AspNetCore.Components.Forms.IBrowserFile? selectedImage;
+    private Guid? deleteConfirmProductId;
+    private string? deleteConfirmProductTitle;
+    private bool isDeleting;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.WhenAll(LoadProducts(), LoadCategories());
+    }
+
+    private async Task LoadProducts()
+    {
+        try { products = await ProductRepository.GetMyProductsAsync(); }
+        catch { products = []; }
+    }
+
+    private async Task LoadCategories()
+    {
+        try { categories = await CategoryRepository.GetCategoriesAsync(); }
+        catch { categories = []; }
+    }
+
+    private void ToggleResources(Guid productId)
+    {
+        resourcePanelProductId = resourcePanelProductId == productId ? null : productId;
+    }
+
+    private void HandleImageSelected(Microsoft.AspNetCore.Components.Forms.InputFileChangeEventArgs e)
+    {
+        selectedImage = e.File;
+        model.ImageUrl = null; // Wait for upload
+    }
+
+    private async Task HandleSubmit()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+        try
+        {
+            if (imageInputType == "Upload" && selectedImage != null)
+            {
+                var url = await ProductRepository.UploadImageAsync(selectedImage);
+                if (url != null) model.ImageUrl = url;
+                else { errorMessage = "Image upload failed."; isSubmitting = false; return; }
+            }
+
+            bool success;
+            if (editingProductId == null)
+            {
+                var req = new CreateProductRequest(model.Title, model.Description, model.Price, model.Stock, model.CategoryId!.Value, model.Condition, model.ImageUrl);
+                success = await ProductRepository.CreateProductAsync(req);
+            }
+            else
+            {
+                var req = new UpdateProductRequest(model.Title, model.Description, model.Price, model.Stock, model.CategoryId!.Value, model.Condition, model.ImageUrl);
+                success = await ProductRepository.UpdateProductAsync(editingProductId.Value, req);
+            }
+
+            if (success) { CancelEdit(); await LoadProducts(); }
+            else errorMessage = "Failed to save listing.";
+        }
+        catch { errorMessage = "An error occurred. Please try again."; }
+        finally { isSubmitting = false; }
+    }
+
+    private void StartEdit(ProductResponse p)
+    {
+        editingProductId = p.Id;
+        model = new ProductFormModel { Title = p.Title, Description = p.Description, Price = p.Price, Stock = p.Stock, CategoryId = p.CategoryId, Condition = p.Condition, ImageUrl = p.ImageUrl };
+        imageInputType = "Link";
+        selectedImage = null;
+        errorMessage = null;
+    }
+
+    private void CancelEdit()
+    {
+        editingProductId = null;
+        model = new ProductFormModel();
+        imageInputType = "Link";
+        selectedImage = null;
+        errorMessage = null;
+    }
+
+    private void ConfirmDelete(Guid id, string title)
+    {
+        deleteConfirmProductId = id;
+        deleteConfirmProductTitle = title;
+        errorMessage = null;
+    }
+
+    private void CancelDelete()
+    {
+        deleteConfirmProductId = null;
+        deleteConfirmProductTitle = null;
+    }
+
+    private async Task ExecuteDelete()
+    {
+        if (deleteConfirmProductId == null) return;
+        isDeleting = true;
+        var id = deleteConfirmProductId.Value;
+        CancelDelete();
+        if (await ProductRepository.DeleteProductAsync(id)) await LoadProducts();
+        else errorMessage = L["Seller.DeleteFailed"];
+        isDeleting = false;
+    }
+
+    public class ProductFormModel
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Title { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Description { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Range(0.01, 1_000_000)]
+        public decimal Price { get; set; } = 0.01m;
+        [System.ComponentModel.DataAnnotations.Range(0, 10_000)]
+        public int Stock { get; set; } = 1;
+        [System.ComponentModel.DataAnnotations.Required]
+        public Guid? CategoryId { get; set; }
+        public string Condition { get; set; } = "New";
+        public string? ImageUrl { get; set; }
+    }
+}

@@ -1,0 +1,107 @@
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@using Microsoft.AspNetCore.Components.Forms
+
+<div>
+    <h6 class="fw-semibold mb-2">Resources for this listing</h6>
+
+    @if (resources == null)
+    {
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+    }
+    else if (!resources.Any())
+    {
+        <p class="text-muted small">No resources attached yet.</p>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush mb-3">
+            @foreach (var r in resources)
+            {
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge @(r.Type == "Pdf" ? "bg-danger" : "bg-primary")">@r.Type</span>
+                        <a href="@r.Url" target="_blank" rel="noopener noreferrer" class="text-truncate" style="max-width: 400px;">@r.Url</a>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteResource(r.Id)">Remove</button>
+                </li>
+            }
+        </ul>
+    }
+
+    <div class="row g-2 align-items-end">
+        <div class="col-auto">
+            <select class="form-select form-select-sm" @bind="newType">
+                <option value="Link">Link</option>
+                <option value="Pdf">PDF</option>
+            </select>
+        </div>
+        <div class="col">
+            @if (newType == "Link")
+            {
+                <input type="url" class="form-control form-control-sm" placeholder="https://..." @bind="newUrl" />
+            }
+            else
+            {
+                <InputFile class="form-control form-control-sm" OnChange="HandleFileSelected" accept="application/pdf" />
+            }
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-sm btn-success" @onclick="AddResource" disabled="@isAdding">
+                @if (isAdding) { <span class="spinner-border spinner-border-sm me-1" role="status"></span> }
+                Add
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProductId { get; set; }
+    [Parameter, EditorRequired] public IResourceRepository ResourceRepository { get; set; } = default!;
+    [Parameter] public EventCallback<string> OnError { get; set; }
+
+    private IEnumerable<ResourceResponse>? resources;
+    private string newType = "Link";
+    private string newUrl = "";
+    private IBrowserFile? selectedFile;
+    private bool isAdding;
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        resources = await ResourceRepository.GetResourcesAsync(ProductId);
+    }
+
+    private void HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        selectedFile = e.File;
+    }
+
+    private async Task AddResource()
+    {
+        isAdding = true;
+        if (newType == "Link")
+        {
+            if (string.IsNullOrWhiteSpace(newUrl)) { isAdding = false; return; }
+            var ok = await ResourceRepository.CreateResourceAsync(new CreateResourceRequest(ProductId, newType, newUrl));
+            if (ok) { newUrl = ""; await Load(); }
+            else await OnError.InvokeAsync("Failed to add resource link.");
+        }
+        else
+        {
+            if (selectedFile == null) { isAdding = false; return; }
+            var ok = await ResourceRepository.UploadResourceAsync(ProductId, selectedFile);
+            if (ok) { selectedFile = null; await Load(); }
+            else await OnError.InvokeAsync("Failed to upload file.");
+        }
+        isAdding = false;
+    }
+
+    private async Task DeleteResource(Guid id)
+    {
+        if (!await ResourceRepository.DeleteResourceAsync(id))
+            await OnError.InvokeAsync("Failed to remove resource.");
+        await Load();
+    }
+}

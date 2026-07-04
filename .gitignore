@@ -1,0 +1,61 @@
+## .NET / ASP.NET Core
+bin/
+obj/
+ignored_docs/
+
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.rsuser
+
+## NuGet
+*.nupkg
+*.snupkg
+packages/
+!packages/build/
+nuget.config
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## Blazor WASM
+wwwroot/_framework/
+
+## Rider / JetBrains
+.idea/
+*.sln.iml
+
+## Visual Studio Code
+.vscode/
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+## OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## Secrets & environment
+appsettings.*.json
+!appsettings.json
+!appsettings.Development.json
+*.pfx
+*.p12
+secrets.json
+.env
+.env.*
+
+MediSource.Api/appsettings.json

@@ -1,0 +1,42 @@
+@page "/confirm-email"
+@layout EmptyLayout
+
+<div class="login-root">
+
+    <LoginBrand />
+
+    <div class="login-card card">
+        <div class="card-body" style="text-align:center;padding:var(--space-6) var(--space-4)">
+
+            @if (_loading)
+            {
+                <span class="spinner" style="width:32px;height:32px"></span>
+                <p class="text-muted" style="margin-top:var(--space-3)">Confirming your email…</p>
+            }
+            else if (_success)
+            {
+                <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-3)">
+                    <span class="material-symbols-outlined" style="font-size:48px;color:var(--color-success)">check_circle</span>
+                    <div>
+                        <p class="heading-5">Email confirmed!</p>
+                        <p class="text-muted" style="margin-top:var(--space-1)">Your account is active. You can now log in.</p>
+                    </div>
+                    <a href="/login" class="btn btn-primary" style="margin-top:var(--space-2)">Go to Login</a>
+                </div>
+            }
+            else
+            {
+                <div style="display:flex;flex-direction:column;align-items:center;gap:var(--space-3)">
+                    <span class="material-symbols-outlined" style="font-size:48px;color:var(--color-danger)">error</span>
+                    <div>
+                        <p class="heading-5">Confirmation failed</p>
+                        <p class="text-muted" style="margin-top:var(--space-1)">@_error</p>
+                    </div>
+                    <a href="/login" class="btn btn-outline-secondary" style="margin-top:var(--space-2)">Back to Login</a>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

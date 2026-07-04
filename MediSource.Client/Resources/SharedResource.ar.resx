@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="xml:space" msdata:Ordinal="2" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+
+  <!-- ── Nav ───────────────────────────────────────────────────────── -->
+  <data name="Nav.Home"            xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Nav.Inbox"           xml:space="preserve"><value>صندوق الوارد</value></data>
+  <data name="Nav.Seller"          xml:space="preserve"><value>البائع</value></data>
+  <data name="Nav.MyListings"      xml:space="preserve"><value>منتجاتي</value></data>
+  <data name="Nav.IncomingOrders"  xml:space="preserve"><value>الطلبات الواردة</value></data>
+  <data name="Nav.Buyer"           xml:space="preserve"><value>المشتري</value></data>
+  <data name="Nav.MyOrders"        xml:space="preserve"><value>طلباتي</value></data>
+  <data name="Nav.Admin"           xml:space="preserve"><value>المدير</value></data>
+  <data name="Nav.Categories"      xml:space="preserve"><value>التصنيفات</value></data>
+  <data name="Nav.Products"        xml:space="preserve"><value>المنتجات</value></data>
+  <data name="Nav.Login"           xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Nav.Logout"          xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Nav.ToggleNav"       xml:space="preserve"><value>تبديل التنقل</value></data>
+  <data name="Nav.SwitchToArabic"  xml:space="preserve"><value>العربية</value></data>
+  <data name="Nav.SwitchToEnglish" xml:space="preserve"><value>English</value></data>
+
+  <!-- ── Common ────────────────────────────────────────────────────── -->
+  <data name="Common.Loading"      xml:space="preserve"><value>جارٍ التحميل…</value></data>
+  <data name="Common.Save"         xml:space="preserve"><value>حفظ</value></data>
+  <data name="Common.Cancel"       xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Common.Delete"       xml:space="preserve"><value>حذف</value></data>
+  <data name="Common.Edit"         xml:space="preserve"><value>تعديل</value></data>
+  <data name="Common.Add"          xml:space="preserve"><value>إضافة</value></data>
+  <data name="Common.Search"       xml:space="preserve"><value>بحث</value></data>
+  <data name="Common.Close"        xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Common.Send"         xml:space="preserve"><value>إرسال</value></data>
+  <data name="Common.Retry"        xml:space="preserve"><value>إعادة المحاولة</value></data>
+  <data name="Common.Refresh"      xml:space="preserve"><value>تحديث</value></data>
+  <data name="Common.NotFound"     xml:space="preserve"><value>غير موجود.</value></data>
+  <data name="Common.Error"        xml:space="preserve"><value>حدث خطأ.</value></data>
+  <data name="Common.NoResults"    xml:space="preserve"><value>لا توجد نتائج.</value></data>
+  <data name="Common.Required"     xml:space="preserve"><value>مطلوب</value></data>
+
+  <!-- ── Home ──────────────────────────────────────────────────────── -->
+  <data name="Home.Title"          xml:space="preserve"><value>المنتجات الطبية</value></data>
+  <data name="Home.SearchPlaceholder" xml:space="preserve"><value>ابحث عن منتجات…</value></data>
+  <data name="Home.FilterCategory" xml:space="preserve"><value>جميع التصنيفات</value></data>
+  <data name="Home.FilterCondition" xml:space="preserve"><value>جميع الحالات</value></data>
+  <data name="Home.ConditionNew"   xml:space="preserve"><value>جديد</value></data>
+  <data name="Home.ConditionUsed"  xml:space="preserve"><value>مستعمل</value></data>
+  <data name="Home.MinPrice"       xml:space="preserve"><value>أدنى سعر</value></data>
+  <data name="Home.MaxPrice"       xml:space="preserve"><value>أعلى سعر</value></data>
+  <data name="Home.NoProducts"     xml:space="preserve"><value>لا توجد منتجات تطابق معايير البحث.</value></data>
+  <data name="Home.ViewDetails"    xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="Home.InStock"        xml:space="preserve"><value>متوفر</value></data>
+  <data name="Home.OutOfStock"     xml:space="preserve"><value>نفذت الكمية</value></data>
+  <data name="Home.ListedBy"       xml:space="preserve"><value>بواسطة</value></data>
+
+  <!-- ── ProductDetail ─────────────────────────────────────────────── -->
+  <data name="Product.Attachments"  xml:space="preserve"><value>المرفقات</value></data>
+  <data name="Product.SoldBy"       xml:space="preserve"><value>يباع بواسطة</value></data>
+  <data name="Product.Quantity"     xml:space="preserve"><value>الكمية</value></data>
+  <data name="Product.PlaceOrder"   xml:space="preserve"><value>تقديم الطلب</value></data>
+  <data name="Product.OutOfStock"   xml:space="preserve"><value>نفذت الكمية</value></data>
+  <data name="Product.LoginToOrder" xml:space="preserve"><value>سجّل دخولك للطلب</value></data>
+  <data name="Product.SendMessage"  xml:space="preserve"><value>إرسال رسالة</value></data>
+  <data name="Product.LoginToContact" xml:space="preserve"><value>سجّل دخولك للتواصل مع البائع</value></data>
+  <data name="Product.Subject"      xml:space="preserve"><value>الموضوع</value></data>
+  <data name="Product.Message"      xml:space="preserve"><value>الرسالة</value></data>
+  <data name="Product.MessagePlaceholder" xml:space="preserve"><value>اسأل عن التوفر، المواصفات، الشحن…</value></data>
+  <data name="Product.MessageSent"  xml:space="preserve"><value>تم إرسال الرسالة!</value></data>
+  <data name="Product.ViewInbox"    xml:space="preserve"><value>عرض صندوق الوارد</value></data>
+  <data name="Product.OrderPlaced"  xml:space="preserve"><value>تم تقديم الطلب!</value></data>
+  <data name="Product.ViewOrders"   xml:space="preserve"><value>عرض الطلبات</value></data>
+  <data name="Product.DeliveryNote" xml:space="preserve"><value>سيتواصل معك البائع قريباً لتأكيد وترتيب تفاصيل التوصيل.</value></data>
+  <data name="Product.Listed"       xml:space="preserve"><value>أُضيف</value></data>
+  <data name="Product.UnitsAvailable" xml:space="preserve"><value>وحدة متوفرة</value></data>
+  <data name="Product.UnitAvailable" xml:space="preserve"><value>وحدة متوفرة</value></data>
+  <data name="Product.RateAndSeller" xml:space="preserve"><value>قيّم المنتج والبائع</value></data>
+  <data name="Product.SubmitReview" xml:space="preserve"><value>إرسال التقييم</value></data>
+  <data name="Product.CustomerReviews" xml:space="preserve"><value>آراء العملاء</value></data>
+  <data name="Product.NoReviews"    xml:space="preserve"><value>لا توجد تقييمات بعد.</value></data>
+  <data name="Product.PurchaseToReview" xml:space="preserve"><value>اشترِ هذا المنتج لتترك أول تقييم.</value></data>
+  <data name="Product.LoginToReview" xml:space="preserve"><value>سجّل دخولك لترك تقييم بعد الشراء.</value></data>
+  <data name="Product.ReviewPlaceholder" xml:space="preserve"><value>شاركنا تجربتك (اختياري)…</value></data>
+  <data name="Product.ReviewThankYou" xml:space="preserve"><value>تم إرسال تقييمك — شكراً!</value></data>
+
+  <!-- ── AI Panel ───────────────────────────────────────────────────── -->
+  <data name="Ai.Title"            xml:space="preserve"><value>دليل الاستخدام بالذكاء الاصطناعي</value></data>
+  <data name="Ai.Subtitle"         xml:space="preserve"><value>مدعوم بالذكاء الاصطناعي — استشر متخصصاً دائماً</value></data>
+  <data name="Ai.IdleText"         xml:space="preserve"><value>احصل على دليل فوري حول كيفية استخدام {0} بأمان — يشمل خطوات الاستخدام ونصائح سريرية وتحذيرات.</value></data>
+  <data name="Ai.GenerateBtn"      xml:space="preserve"><value>إنشاء دليل الذكاء الاصطناعي</value></data>
+  <data name="Ai.HowToUse"         xml:space="preserve"><value>طريقة الاستخدام</value></data>
+  <data name="Ai.Tips"             xml:space="preserve"><value>نصائح</value></data>
+  <data name="Ai.Warnings"         xml:space="preserve"><value>تحذيرات</value></data>
+  <data name="Ai.RelatedSearches"  xml:space="preserve"><value>بحث ذات صلة</value></data>
+  <data name="Ai.Disclaimer"       xml:space="preserve"><value>محتوى مولَّد بالذكاء الاصطناعي. استشر متخصصاً صحياً مرخصاً دائماً قبل الاستخدام.</value></data>
+  <data name="Ai.Unavailable"      xml:space="preserve"><value>دليل الذكاء الاصطناعي غير متاح</value></data>
+  <data name="Ai.UnavailableDesc"  xml:space="preserve"><value>الخدمة غير متاحة مؤقتاً. يرجى المحاولة مجدداً.</value></data>
+  <data name="Ai.Regenerate"       xml:space="preserve"><value>إعادة إنشاء الدليل</value></data>
+  <data name="Ai.Generating"       xml:space="preserve"><value>جارٍ إنشاء دليلك…</value></data>
+  <data name="Ai.RecommendTitle"   xml:space="preserve"><value>مستشار المنتجات الذكي</value></data>
+  <data name="Ai.RecommendSubtitle" xml:space="preserve"><value>منتجات مختارة تناسب تخصصك الطبي أو دراستك</value></data>
+  <data name="Ai.RecommendIdleText" xml:space="preserve"><value>أخبرنا عن دورك أو ما تعمل عليه وسنجد لك المنتجات الأنسب.</value></data>
+  <data name="Ai.RecommendPlaceholder" xml:space="preserve"><value>مثال: أنا طالب تمريض، جراح قلب، طالب صيدلة…</value></data>
+  <data name="Ai.RecommendBtn"     xml:space="preserve"><value>احصل على توصيات</value></data>
+  <data name="Ai.RecommendLoading" xml:space="preserve"><value>جارٍ البحث عن أفضل المنتجات لك…</value></data>
+  <data name="Ai.RecommendNoMatch" xml:space="preserve"><value>لم تتطابق أي منتجات من القائمة الحالية مع ملفك. جرّب ضبط الفلاتر أو وصف احتياجك بشكل مختلف.</value></data>
+
+  <!-- ── Login ─────────────────────────────────────────────────────── -->
+  <data name="Login.WelcomeBack"   xml:space="preserve"><value>مرحباً بعودتك</value></data>
+  <data name="Login.Subtitle"      xml:space="preserve"><value>سجّل دخولك للمتابعة.</value></data>
+  <data name="Login.Email"         xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Login.Password"      xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Login.ForgotPassword" xml:space="preserve"><value>نسيت كلمة المرور؟</value></data>
+  <data name="Login.RememberMe"    xml:space="preserve"><value>تذكّرني</value></data>
+  <data name="Login.SignIn"        xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Login.SigningIn"     xml:space="preserve"><value>جارٍ تسجيل الدخول…</value></data>
+  <data name="Login.NoAccount"     xml:space="preserve"><value>ليس لديك حساب؟</value></data>
+  <data name="Login.CreateOne"     xml:space="preserve"><value>أنشئ حساباً</value></data>
+
+  <!-- ── Register ──────────────────────────────────────────────────── -->
+  <data name="Register.Title"      xml:space="preserve"><value>إنشاء حساب</value></data>
+  <data name="Register.Subtitle"   xml:space="preserve"><value>انضم إلى MediSource اليوم.</value></data>
+  <data name="Register.FullName"   xml:space="preserve"><value>الاسم الكامل</value></data>
+  <data name="Register.Email"      xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Register.Password"   xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Register.ConfirmPassword" xml:space="preserve"><value>تأكيد كلمة المرور</value></data>
+  <data name="Register.IAmA"       xml:space="preserve"><value>أنا</value></data>
+  <data name="Register.PatientBuyer" xml:space="preserve"><value>مشترٍ</value></data>
+  <data name="Register.ProviderSeller" xml:space="preserve"><value>بائع</value></data>
+  <data name="Register.CreateAccount" xml:space="preserve"><value>إنشاء الحساب</value></data>
+  <data name="Register.CreatingAccount" xml:space="preserve"><value>جارٍ إنشاء الحساب…</value></data>
+  <data name="Register.AccountCreated" xml:space="preserve"><value>تم إنشاء الحساب!</value></data>
+  <data name="Register.Redirecting" xml:space="preserve"><value>جارٍ التوجيه إلى تسجيل الدخول…</value></data>
+  <data name="Register.HaveAccount" xml:space="preserve"><value>لديك حساب بالفعل؟</value></data>
+  <data name="Register.SignIn"     xml:space="preserve"><value>تسجيل الدخول</value></data>
+
+  <!-- ── Inbox ─────────────────────────────────────────────────────── -->
+  <data name="Inbox.Title"         xml:space="preserve"><value>صندوق الوارد</value></data>
+  <data name="Inbox.Conversations" xml:space="preserve"><value>المحادثات</value></data>
+  <data name="Inbox.NoConversations" xml:space="preserve"><value>لا توجد محادثات بعد.</value></data>
+  <data name="Inbox.Reply"         xml:space="preserve"><value>رد</value></data>
+  <data name="Inbox.TypeMessage"   xml:space="preserve"><value>اكتب رسالة…</value></data>
+  <data name="Inbox.SelectConversation" xml:space="preserve"><value>اختر محادثة لبدء المراسلة.</value></data>
+  <data name="Inbox.Subject"       xml:space="preserve"><value>الموضوع</value></data>
+  <data name="Inbox.From"          xml:space="preserve"><value>من</value></data>
+  <data name="Inbox.To"            xml:space="preserve"><value>إلى</value></data>
+
+  <!-- ── Orders (Buyer) ────────────────────────────────────────────── -->
+  <data name="Orders.Title"        xml:space="preserve"><value>طلباتي</value></data>
+  <data name="Orders.NoOrders"     xml:space="preserve"><value>لم تقدّم أي طلبات بعد.</value></data>
+  <data name="Orders.BrowseProducts" xml:space="preserve"><value>تصفح المنتجات</value></data>
+  <data name="Orders.Status"       xml:space="preserve"><value>الحالة</value></data>
+  <data name="Orders.OrderId"      xml:space="preserve"><value>رقم الطلب</value></data>
+  <data name="Orders.Date"         xml:space="preserve"><value>التاريخ</value></data>
+  <data name="Orders.Total"        xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="Orders.CancelOrder"  xml:space="preserve"><value>إلغاء الطلب</value></data>
+  <data name="Orders.Cancelling"   xml:space="preserve"><value>جارٍ الإلغاء…</value></data>
+  <data name="Orders.ViewDetails"  xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="Orders.Pending"      xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Orders.Confirmed"    xml:space="preserve"><value>مؤكد</value></data>
+  <data name="Orders.Cancelled"    xml:space="preserve"><value>ملغى</value></data>
+  <data name="Orders.Delivered"    xml:space="preserve"><value>تم التسليم</value></data>
+  <data name="Orders.Quantity"     xml:space="preserve"><value>الكمية</value></data>
+  <data name="Orders.Price"        xml:space="preserve"><value>السعر</value></data>
+  <data name="Orders.BackToOrders" xml:space="preserve"><value>العودة للطلبات</value></data>
+  <data name="Orders.OrderDetails" xml:space="preserve"><value>تفاصيل الطلب</value></data>
+  <data name="Orders.OrderCancelled" xml:space="preserve"><value>تم إلغاء الطلب.</value></data>
+  <data name="Orders.OrderSummary" xml:space="preserve"><value>ملخص الطلب</value></data>
+
+  <!-- ── Seller ────────────────────────────────────────────────────── -->
+  <data name="Seller.MyProducts"   xml:space="preserve"><value>منتجاتي</value></data>
+  <data name="Seller.AddProduct"   xml:space="preserve"><value>إضافة منتج</value></data>
+  <data name="Seller.NoProducts"   xml:space="preserve"><value>لم تقم بإدراج أي منتجات بعد.</value></data>
+  <data name="Seller.EditProduct"  xml:space="preserve"><value>تعديل</value></data>
+  <data name="Seller.DeleteProduct" xml:space="preserve"><value>حذف</value></data>
+  <data name="Seller.ConfirmDelete" xml:space="preserve"><value>حذف هذا المنتج؟</value></data>
+  <data name="Seller.IncomingOrders" xml:space="preserve"><value>الطلبات الواردة</value></data>
+  <data name="Seller.NoOrders"     xml:space="preserve"><value>لا توجد طلبات بعد.</value></data>
+  <data name="Seller.Buyer"        xml:space="preserve"><value>المشتري</value></data>
+  <data name="Seller.Product"      xml:space="preserve"><value>المنتج</value></data>
+  <data name="Seller.UpdateStatus" xml:space="preserve"><value>تحديث الحالة</value></data>
+  <data name="Seller.Title"        xml:space="preserve"><value>العنوان</value></data>
+  <data name="Seller.Description"  xml:space="preserve"><value>الوصف</value></data>
+  <data name="Seller.Price"        xml:space="preserve"><value>السعر</value></data>
+  <data name="Seller.Stock"        xml:space="preserve"><value>المخزون</value></data>
+  <data name="Seller.Category"     xml:space="preserve"><value>التصنيف</value></data>
+  <data name="Seller.Condition"    xml:space="preserve"><value>الحالة</value></data>
+
+  <!-- ── Admin ─────────────────────────────────────────────────────── -->
+  <data name="Admin.ManageCategories" xml:space="preserve"><value>إدارة التصنيفات</value></data>
+  <data name="Admin.ManageProducts"   xml:space="preserve"><value>إدارة المنتجات</value></data>
+  <data name="Admin.CategoryName"     xml:space="preserve"><value>اسم التصنيف</value></data>
+  <data name="Admin.AddCategory"      xml:space="preserve"><value>إضافة تصنيف</value></data>
+  <data name="Admin.NoCategories"     xml:space="preserve"><value>لا توجد تصنيفات بعد.</value></data>
+  <data name="Admin.ConfirmDelete"    xml:space="preserve"><value>حذف هذا التصنيف؟</value></data>
+
+  <!-- ── Common (additional) ───────────────────────────────────────── -->
+  <data name="Common.Actions"         xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Common.SelectCategory"  xml:space="preserve"><value>اختر تصنيفاً…</value></data>
+
+  <!-- ── Product (additional) ──────────────────────────────────────── -->
+  <data name="Product.NotFound"       xml:space="preserve"><value>المنتج غير موجود.</value></data>
+  <data name="Product.ViewPdf"        xml:space="preserve"><value>عرض ملف PDF</value></data>
+  <data name="Product.OpenLink"       xml:space="preserve"><value>فتح الرابط</value></data>
+  <data name="Product.Unavailable"    xml:space="preserve"><value>غير متاح</value></data>
+
+  <!-- ── Seller (additional) ───────────────────────────────────────── -->
+  <data name="Seller.Image"           xml:space="preserve"><value>الصورة</value></data>
+  <data name="Seller.ImageUrl"        xml:space="preserve"><value>الصق رابط الصورة</value></data>
+  <data name="Seller.ImageUpload"     xml:space="preserve"><value>رفع ملف</value></data>
+  <data name="Seller.DeleteProductConfirm" xml:space="preserve"><value>هل أنت متأكد أنك تريد حذف هذا المنتج؟ لا يمكن التراجع عن هذا الإجراء.</value></data>
+  <data name="Seller.DeleteFailed"    xml:space="preserve"><value>فشل حذف المنتج.</value></data>
+
+  <!-- ── Profile ───────────────────────────────────────────────────── -->
+  <data name="Profile.Title"          xml:space="preserve"><value>ملفي الشخصي</value></data>
+  <data name="Profile.FailedToLoad"   xml:space="preserve"><value>فشل تحميل الملف الشخصي.</value></data>
+  <data name="Profile.FullName"       xml:space="preserve"><value>الاسم الكامل</value></data>
+  <data name="Profile.Email"          xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Profile.Role"           xml:space="preserve"><value>الدور</value></data>
+  <data name="Profile.MemberSince"    xml:space="preserve"><value>عضو منذ</value></data>
+  <data name="Profile.EditProfile"    xml:space="preserve"><value>تعديل الملف الشخصي</value></data>
+  <data name="Profile.EmailNote"      xml:space="preserve"><value>لا يمكن تغيير البريد الإلكتروني.</value></data>
+  <data name="Profile.UpdateSuccess"  xml:space="preserve"><value>تم تحديث الملف الشخصي بنجاح.</value></data>
+  <data name="Profile.SaveChanges"    xml:space="preserve"><value>حفظ التغييرات</value></data>
+  <data name="Profile.NameRequired"   xml:space="preserve"><value>الاسم لا يمكن أن يكون فارغاً.</value></data>
+</root>

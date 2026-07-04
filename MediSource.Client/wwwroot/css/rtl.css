@@ -1,0 +1,184 @@
+/* ── RTL layout overrides ──────────────────────────────────────────────────
+   All rules are scoped under [dir="rtl"] so they never affect LTR layout.
+   Uses only design-system tokens — no hard-coded values.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* ── Arabic font ──────────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700&display=swap');
+
+[dir="rtl"],
+[dir="rtl"] * {
+    font-family: 'Noto Kufi Arabic', 'Figtree', system-ui, sans-serif;
+    letter-spacing: 0; /* Arabic doesn't use letter-spacing */
+}
+
+/* ── Sidebar / Layout ─────────────────────────────────────────────────────── */
+[dir="rtl"] .sidebar {
+    border-right: none;
+    border-left: 1px solid var(--color-border);
+}
+
+[dir="rtl"] .page {
+    direction: rtl;
+}
+
+/* ── Bootstrap utility overrides ──────────────────────────────────────────── */
+/* margin-start / margin-end are already RTL-aware in Bootstrap 5 */
+/* But some explicit left/right margins need manual flipping: */
+
+[dir="rtl"] .me-1  { margin-left:  var(--space-1) !important; margin-right: 0 !important; }
+[dir="rtl"] .me-2  { margin-left:  var(--space-2) !important; margin-right: 0 !important; }
+[dir="rtl"] .me-3  { margin-left:  var(--space-3) !important; margin-right: 0 !important; }
+[dir="rtl"] .ms-1  { margin-right: var(--space-1) !important; margin-left:  0 !important; }
+[dir="rtl"] .ms-2  { margin-right: var(--space-2) !important; margin-left:  0 !important; }
+[dir="rtl"] .ms-3  { margin-right: var(--space-3) !important; margin-left:  0 !important; }
+
+[dir="rtl"] .pe-1  { padding-left:  var(--space-1) !important; padding-right: 0 !important; }
+[dir="rtl"] .pe-2  { padding-left:  var(--space-2) !important; padding-right: 0 !important; }
+[dir="rtl"] .ps-1  { padding-right: var(--space-1) !important; padding-left:  0 !important; }
+[dir="rtl"] .ps-2  { padding-right: var(--space-2) !important; padding-left:  0 !important; }
+
+/* ── Nav items ────────────────────────────────────────────────────────────── */
+[dir="rtl"] .nav-item ::deep .nav-link {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+
+[dir="rtl"] .nav-badge {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+[dir="rtl"] .nav-btn {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+
+[dir="rtl"] .brand {
+    flex-direction: row-reverse;
+}
+
+/* ── Card header ──────────────────────────────────────────────────────────── */
+[dir="rtl"] .card-header {
+    direction: rtl;
+    text-align: right;
+}
+
+/* ── Tables ───────────────────────────────────────────────────────────────── */
+[dir="rtl"] table {
+    direction: rtl;
+    text-align: right;
+}
+
+[dir="rtl"] .text-end {
+    text-align: left !important;
+}
+
+[dir="rtl"] .text-start {
+    text-align: right !important;
+}
+
+/* ── Forms ────────────────────────────────────────────────────────────────── */
+[dir="rtl"] .form-control,
+[dir="rtl"] .form-select,
+[dir="rtl"] .input-group {
+    direction: rtl;
+    text-align: right;
+}
+
+[dir="rtl"] .input-group-text:first-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    border-left: none;
+    border-right: 1px solid var(--color-border);
+}
+
+[dir="rtl"] .input-group > .form-control:last-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+}
+
+[dir="rtl"] .form-check {
+    padding-left: 0;
+    padding-right: 1.5em;
+}
+
+[dir="rtl"] .form-check-input {
+    float: right;
+    margin-left: 0;
+    margin-right: -1.5em;
+}
+
+/* ── Alerts ───────────────────────────────────────────────────────────────── */
+[dir="rtl"] .alert {
+    direction: rtl;
+    text-align: right;
+}
+
+/* ── AI panel ─────────────────────────────────────────────────────────────── */
+[dir="rtl"] .ai-panel__header-left {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .ai-section__label {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .ai-list__item {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+
+[dir="rtl"] .ai-disclaimer {
+    flex-direction: row-reverse;
+}
+
+/* ── Chat / Inbox ─────────────────────────────────────────────────────────── */
+[dir="rtl"] .chat-shell {
+    direction: rtl;
+}
+
+[dir="rtl"] .conv-tile {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+
+[dir="rtl"] .conv-top,
+[dir="rtl"] .conv-bottom {
+    flex-direction: row-reverse;
+}
+
+[dir="rtl"] .unread-badge {
+    margin-right: auto;
+    margin-left: 0;
+}
+
+/* ── Login / Register cards ───────────────────────────────────────────────── */
+[dir="rtl"] .login-card,
+[dir="rtl"] .register-card {
+    direction: rtl;
+    text-align: right;
+}
+
+[dir="rtl"] .role-toggle {
+    flex-direction: row;  /* keep toggle buttons side by side */
+}
+
+/* ── Breadcrumbs ──────────────────────────────────────────────────────────── */
+[dir="rtl"] .breadcrumb {
+    flex-direction: row-reverse;
+    padding-right: 0;
+    padding-left: initial;
+}
+
+[dir="rtl"] .breadcrumb-item + .breadcrumb-item::before {
+    content: "\\";
+    float: right;
+    padding-left: var(--space-2);
+    padding-right: 0;
+}
+
+/* ── Material Symbols alignment ───────────────────────────────────────────── */
+[dir="rtl"] .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined' !important;
+    letter-spacing: normal;
+    direction: ltr;
+}

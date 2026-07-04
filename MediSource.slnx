@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MediSource.Api/MediSource.Api.csproj" />
+  <Project Path="MediSource.Client/MediSource.Client.csproj" />
+</Solution>

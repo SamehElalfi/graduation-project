@@ -1,0 +1,23 @@
+<div class="form-group @Class">
+    @if (LabelAction != null)
+    {
+        <div class="flex-between">
+            <label class="form-label @(Required ? "required" : "")" for="@For">@Label</label>
+            @LabelAction
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(Label))
+    {
+        <label class="form-label @(Required ? "required" : "")" for="@For">@Label</label>
+    }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public string Label { get; set; } = string.Empty;
+    [Parameter] public string For { get; set; } = string.Empty;
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public string Class { get; set; } = string.Empty;
+    [Parameter] public RenderFragment? LabelAction { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; } = default!;
+}

@@ -1,0 +1,422 @@
+@page "/inbox"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.SignalR.Client
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@using Blazored.LocalStorage
+@attribute [Authorize]
+@inject IMessageRepository MessageRepository
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthState
+@inject IConfiguration Config
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="chat-shell">
+
+    <!-- ── Left: Conversations list ── -->
+    <aside class="conversations-panel">
+        <div class="panel-header">
+            <span class="panel-title">@L["Inbox.Title"]</span>
+            <button class="icon-btn" title="New conversation" @onclick="ToggleNewChat">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M13.586 3.586a2 2 0 1 1 2.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                </svg>
+            </button>
+        </div>
+
+        @if (showNewChat)
+        {
+            <div class="new-chat-strip">
+                <input type="email" placeholder="Recipient email…"
+                       @bind="newChatEmail" @bind:event="oninput"
+                       @onkeydown="OnNewChatKey" />
+                <button class="btn-start" @onclick="OpenNewChat">@L["Common.Send"]</button>
+            </div>
+        }
+
+        <div class="conversation-list">
+            @if (loadingConversations)
+            {
+                <div class="state-center">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                </div>
+            }
+            else
+            {
+                @if (pendingContactEmail != null &&
+                     !conversations.Any(c => string.Equals(c.ContactEmail, pendingContactEmail, StringComparison.OrdinalIgnoreCase)))
+                {
+                    <div class="conv-tile @(activeContact == null ? "active" : "")"
+                         @onclick="SelectPending">
+                        <div class="avatar" style="background:#94a3b8;">?</div>
+                        <div class="conv-info">
+                            <div class="conv-top">
+                                <span class="conv-name">@pendingContactEmail</span>
+                            </div>
+                            <div class="conv-bottom">
+                                <span class="conv-preview">New conversation</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @foreach (var conv in conversations)
+                {
+                    <div class="conv-tile @(activeContact?.ContactId == conv.ContactId ? "active" : "")"
+                         @onclick="() => SelectConversation(conv)">
+                        <div class="avatar" style="background:@GetAvatarColor(conv.ContactName);">
+                            @GetInitials(conv.ContactName)
+                        </div>
+                        <div class="conv-info">
+                            <div class="conv-top">
+                                <span class="conv-name @(conv.UnreadCount > 0 ? "bold" : "")">
+                                    @conv.ContactName
+                                </span>
+                                <span class="conv-time">@FormatTime(conv.LastAt)</span>
+                            </div>
+                            <div class="conv-bottom">
+                                <span class="conv-preview @(conv.UnreadCount > 0 ? "bold" : "")">
+                                    @conv.LastMessage
+                                </span>
+                                @if (conv.UnreadCount > 0)
+                                {
+                                    <span class="unread-badge">@conv.UnreadCount</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (!conversations.Any() && pendingContactEmail == null)
+                {
+                    <div class="state-center" style="flex-direction:column;gap:.5rem;">
+                        <svg width="36" height="36" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" style="color:#cbd5e1;">
+                            <path d="M2 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z"/>
+                            <path d="M2 5l8 6 8-6"/>
+                        </svg>
+                        <span style="font-size:.8rem;color:#94a3b8;">@L["Inbox.NoConversations"]</span>
+                    </div>
+                }
+            }
+        </div>
+    </aside>
+
+    <!-- ── Right: Chat area ── -->
+    <div class="chat-panel">
+        @if (activeContact == null && pendingContactEmail == null)
+        {
+            <div class="no-selection">
+                <svg width="48" height="48" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1" style="color:#cbd5e1;">
+                    <path d="M2 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5z"/>
+                    <path d="M2 5l8 6 8-6"/>
+                </svg>
+                <p>@L["Inbox.SelectConversation"]</p>
+            </div>
+        }
+        else
+        {
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="avatar" style="background:@(activeContact != null ? GetAvatarColor(activeContact.ContactName) : "#94a3b8");">
+                    @(activeContact != null ? GetInitials(activeContact.ContactName) : "?")
+                </div>
+                <div>
+                    <div class="chat-contact-name">@(activeContact?.ContactName ?? pendingContactEmail)</div>
+                    @if (activeContact != null)
+                    {
+                        <div class="chat-contact-email">@activeContact.ContactEmail</div>
+                    }
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div class="messages-area" @ref="messagesContainer">
+                @if (loadingThread)
+                {
+                    <div class="state-center">
+                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                    </div>
+                }
+                else if (!thread.Any())
+                {
+                    <div class="state-center" style="flex-direction:column;gap:.5rem;">
+                        <span style="font-size:.85rem;color:#94a3b8;">No messages yet — say hello!</span>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var msg in thread)
+                    {
+                        var isMine = msg.SenderId == myUserId;
+                        <div class="bubble-row @(isMine ? "mine" : "theirs")">
+                            @if (!isMine)
+                            {
+                                <div class="bubble-avatar" style="background:@GetAvatarColor(msg.SenderName);">
+                                    @GetInitials(msg.SenderName)
+                                </div>
+                            }
+                            <div class="bubble @(isMine ? "bubble-mine" : "bubble-theirs")">
+                                <span class="bubble-body">@msg.Body</span>
+                                <span class="bubble-time">@msg.CreatedAt.ToLocalTime().ToString("HH:mm")</span>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <!-- Input -->
+            <div class="input-row">
+                @if (sendError != null)
+                {
+                    <div class="send-error">@sendError</div>
+                }
+                <div class="input-inner">
+                    <textarea class="msg-input" rows="1"
+                              placeholder="@L["Inbox.TypeMessage"]"
+                              @bind="messageText"
+                              @bind:event="oninput"
+                              @onkeydown="OnInputKey"></textarea>
+                    <button class="send-btn" @onclick="SendMessage"
+                            disabled="@(string.IsNullOrWhiteSpace(messageText) || isSending)">
+                        @if (isSending)
+                        {
+                            <div class="spinner-border spinner-border-sm" role="status" style="width:16px;height:16px;border-width:2px;"></div>
+                        }
+                        else
+                        {
+                            <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10.894 2.553a1 1 0 0 0-1.788 0l-7 14a1 1 0 0 0 1.169 1.409l5-1.429A1 1 0 0 0 9 15.571V11a1 1 0 1 1 2 0v4.571a1 1 0 0 0 .725.962l5 1.428a1 1 0 0 0 1.17-1.408l-7-14z"/>
+                            </svg>
+                        }
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? To      { get; set; }
+    [SupplyParameterFromQuery] public string? Subject { get; set; }
+
+    private List<ConversationSummary> conversations = [];
+    private List<ChatMessage>         thread        = [];
+    private ConversationSummary?      activeContact;
+    private string?                   pendingContactEmail;
+    private Guid                      myUserId;
+    private string                    messageText = "";
+    private string?                   sendError;
+    private bool                      loadingConversations = true;
+    private bool                      loadingThread;
+    private bool                      isSending;
+    private bool                      showNewChat;
+    private string                    newChatEmail = "";
+    private HubConnection?            hubConnection;
+    private ElementReference          messagesContainer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthState.GetAuthenticationStateAsync();
+        var claim = authState.User.FindFirst("sub")
+                 ?? authState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+        Guid.TryParse(claim?.Value, out myUserId);
+
+        await SetupHub();
+        await LoadConversations();
+
+        if (!string.IsNullOrWhiteSpace(To))
+        {
+            var match = conversations.FirstOrDefault(c =>
+                string.Equals(c.ContactEmail, To, StringComparison.OrdinalIgnoreCase));
+
+            if (match != null)
+                await SelectConversation(match);
+            else
+                pendingContactEmail = To;
+        }
+        else if (conversations.Any())
+        {
+            await SelectConversation(conversations[0]);
+        }
+    }
+
+    private async Task SetupHub()
+    {
+        var token  = await LocalStorage.GetItemAsync<string>("jwt_token");
+        var apiUrl = Config["ApiBaseUrl"] ?? "http://localhost:5000";
+
+        hubConnection = new HubConnectionBuilder()
+            .WithUrl($"{apiUrl.TrimEnd('/')}/hubs/chat", opts =>
+            {
+                opts.AccessTokenProvider = () => Task.FromResult<string?>(token);
+            })
+            .WithAutomaticReconnect()
+            .Build();
+
+        hubConnection.On<ChatMessage>("ReceiveMessage", async msg =>
+        {
+            // Append to thread if this conversation is currently open
+            if (activeContact != null &&
+                (msg.SenderId == activeContact.ContactId || msg.ReceiverId == activeContact.ContactId))
+            {
+                thread.Add(msg);
+                await InvokeAsync(StateHasChanged);
+                await ScrollToBottom();
+            }
+
+            // Refresh conversation list (updates last message + unread badge)
+            await InvokeAsync(async () =>
+            {
+                await LoadConversations();
+                StateHasChanged();
+            });
+        });
+
+        try { await hubConnection.StartAsync(); }
+        catch { /* non-fatal: fall back to REST-only */ }
+    }
+
+    private async Task LoadConversations()
+    {
+        try { conversations = (await MessageRepository.GetConversationsAsync()).ToList(); }
+        catch { conversations = []; }
+        finally { loadingConversations = false; }
+    }
+
+    private async Task SelectConversation(ConversationSummary conv)
+    {
+        activeContact       = conv;
+        pendingContactEmail = null;
+        showNewChat         = false;
+        sendError           = null;
+        await LoadThread(conv.ContactId);
+    }
+
+    private void SelectPending()
+    {
+        activeContact = null;
+        // pendingContactEmail stays set — shows empty thread
+    }
+
+    private async Task LoadThread(Guid contactId)
+    {
+        loadingThread = true;
+        thread        = [];
+        StateHasChanged();
+
+        try { thread = (await MessageRepository.GetThreadAsync(contactId)).ToList(); }
+        catch { thread = []; }
+        finally
+        {
+            loadingThread = false;
+            StateHasChanged();
+            await ScrollToBottom();
+        }
+    }
+
+    private async Task SendMessage()
+    {
+        var body = messageText.Trim();
+        if (string.IsNullOrEmpty(body)) return;
+        if (activeContact == null && string.IsNullOrWhiteSpace(pendingContactEmail)) return;
+
+        isSending = true;
+        sendError = null;
+        var recipientEmail = activeContact?.ContactEmail ?? pendingContactEmail!;
+
+        var (ok, err) = await MessageRepository.SendAsync(
+            new SendMessageRequest(recipientEmail, "", body));
+
+        if (ok)
+        {
+            messageText = "";
+            // Optimistic bubble — temp id, real data comes from thread reload
+            thread.Add(new ChatMessage(Guid.NewGuid(), myUserId, "Me",
+                activeContact?.ContactId ?? Guid.Empty, body, false, DateTime.UtcNow));
+            await ScrollToBottom();
+
+            await LoadConversations();
+
+            // Upgrade pending → real conversation
+            if (pendingContactEmail != null)
+            {
+                var newConv = conversations.FirstOrDefault(c =>
+                    string.Equals(c.ContactEmail, pendingContactEmail, StringComparison.OrdinalIgnoreCase));
+                if (newConv != null)
+                {
+                    activeContact       = newConv;
+                    pendingContactEmail = null;
+                    await LoadThread(newConv.ContactId);
+                }
+            }
+        }
+        else
+        {
+            sendError = err;
+        }
+
+        isSending = false;
+    }
+
+    private async Task OnInputKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+            await SendMessage();
+    }
+
+    private void ToggleNewChat()
+    {
+        showNewChat  = !showNewChat;
+        newChatEmail = "";
+    }
+
+    private void OpenNewChat()
+    {
+        if (string.IsNullOrWhiteSpace(newChatEmail)) return;
+        activeContact       = null;
+        pendingContactEmail = newChatEmail.Trim();
+        showNewChat         = false;
+        newChatEmail        = "";
+        thread              = [];
+    }
+
+    private void OnNewChatKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") OpenNewChat();
+    }
+
+    private async Task ScrollToBottom()
+    {
+        await Task.Yield();
+        try { await JS.InvokeVoidAsync("scrollToEnd", messagesContainer); }
+        catch { /* JS interop may not be ready on first render */ }
+    }
+
+    // ── Helpers ──────────────────────────────────────────────────
+
+    private static string GetInitials(string name) =>
+        string.Join("", name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2).Select(w => char.ToUpper(w[0])));
+
+    private static readonly string[] AvatarColors =
+        ["#3b82f6","#8b5cf6","#06b6d4","#10b981","#f59e0b","#ef4444","#ec4899"];
+
+    private static string GetAvatarColor(string name) =>
+        AvatarColors[Math.Abs(name.GetHashCode()) % AvatarColors.Length];
+
+    private static string FormatTime(DateTime dt)
+    {
+        var local = dt.ToLocalTime();
+        if (local.Date == DateTime.Today)           return local.ToString("HH:mm");
+        if (local.Date == DateTime.Today.AddDays(-1)) return "Yesterday";
+        return local.ToString("MMM d");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (hubConnection != null)
+            await hubConnection.DisposeAsync();
+    }
+}

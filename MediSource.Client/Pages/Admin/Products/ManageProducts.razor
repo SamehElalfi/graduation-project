@@ -1,0 +1,260 @@
+@page "/admin/products"
+@using Microsoft.AspNetCore.Authorization
+@using MediSource.Client.Repositories
+@using MediSource.Client.Repositories.Models
+@attribute [Authorize(Roles = "Admin")]
+@inject IProductRepository ProductRepository
+@inject ICategoryRepository CategoryRepository
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>@L["Admin.ManageProducts"]</h1>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">@(editingProductId == null ? L["Seller.AddProduct"] : L["Common.Edit"])</h5>
+            <EditForm Model="@model" OnValidSubmit="HandleSubmit" class="row g-3">
+                <DataAnnotationsValidator />
+                
+                <div class="col-md-6">
+                    <label class="form-label">@L["Seller.Title"]</label>
+                    <InputText class="form-control" @bind-Value="model.Title" />
+                    <ValidationMessage For="@(() => model.Title)" />
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">@L["Seller.Price"]</label>
+                    <InputNumber class="form-control" @bind-Value="model.Price" />
+                    <ValidationMessage For="@(() => model.Price)" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">@L["Seller.Stock"]</label>
+                    <InputNumber class="form-control" @bind-Value="model.Stock" />
+                    <ValidationMessage For="@(() => model.Stock)" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">@L["Seller.Category"]</label>
+                    <InputSelect class="form-select" @bind-Value="model.CategoryId">
+                        <option value="">@L["Common.SelectCategory"]</option>
+                        @if (categories != null)
+                        {
+                            @foreach (var cat in categories)
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => model.CategoryId)" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">@L["Seller.Condition"]</label>
+                    <InputSelect class="form-select" @bind-Value="model.Condition">
+                        <option value="New">@L["Home.ConditionNew"]</option>
+                        <option value="Used">@L["Home.ConditionUsed"]</option>
+                    </InputSelect>
+                    <ValidationMessage For="@(() => model.Condition)" />
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">@L["Seller.Description"]</label>
+                    <InputTextArea class="form-control" @bind-Value="model.Description" rows="3" />
+                    <ValidationMessage For="@(() => model.Description)" />
+                </div>
+
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-primary" disabled="@isSubmitting">
+                        @if (isSubmitting)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                        }
+                        @(editingProductId == null ? L["Seller.AddProduct"] : L["Common.Save"])
+                    </button>
+                    @if (editingProductId != null)
+                    {
+                        <button type="button" class="btn btn-outline-secondary ms-2" @onclick="CancelEdit">@L["Common.Cancel"]</button>
+                    }
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>@L["Seller.Title"]</th>
+                        <th>@L["Seller.Category"]</th>
+                        <th>@L["Seller.Price"]</th>
+                        <th>@L["Seller.Stock"]</th>
+                        <th>@L["Seller.Condition"]</th>
+                        <th class="text-end">@L["Common.Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (products == null)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status"></div>
+                            </td>
+                        </tr>
+                    }
+                    else if (!products.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">@L["Home.NoProducts"]</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var product in products)
+                        {
+                            <tr>
+                                <td class="align-middle">@product.Title</td>
+                                <td class="align-middle"><span class="badge bg-info text-dark">@product.CategoryName</span></td>
+                                <td class="align-middle">@product.Price EGP</td>
+                                <td class="align-middle">@product.Stock</td>
+                                <td class="align-middle">@product.Condition</td>
+                                <td class="text-end">
+                                    <button class="btn btn-sm btn-outline-primary me-2" @onclick="() => StartEdit(product)">@L["Common.Edit"]</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteProduct(product.Id)">@L["Common.Delete"]</button>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<ProductResponse>? products;
+    private IEnumerable<CategoryResponse>? categories;
+    private ProductFormModel model = new();
+    private string? errorMessage;
+    private bool isSubmitting;
+    private Guid? editingProductId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.WhenAll(LoadProducts(), LoadCategories());
+    }
+
+    private async Task LoadProducts()
+    {
+        products = await ProductRepository.GetProductsAsync();
+    }
+
+    private async Task LoadCategories()
+    {
+        categories = await CategoryRepository.GetCategoriesAsync();
+    }
+
+    private async Task HandleSubmit()
+    {
+        isSubmitting = true;
+        errorMessage = null;
+
+        try
+        {
+            bool success;
+            if (editingProductId == null)
+            {
+                var request = new CreateProductRequest(model.Title, model.Description, model.Price, model.Stock, model.CategoryId!.Value, model.Condition, model.ImageUrl);
+                success = await ProductRepository.CreateProductAsync(request);
+            }
+            else
+            {
+                var request = new UpdateProductRequest(model.Title, model.Description, model.Price, model.Stock, model.CategoryId!.Value, model.Condition, model.ImageUrl);
+                success = await ProductRepository.UpdateProductAsync(editingProductId.Value, request);
+            }
+
+            if (success)
+            {
+                CancelEdit();
+                await LoadProducts();
+            }
+            else
+            {
+                errorMessage = "Failed to save product. Please check the data.";
+            }
+        }
+        catch
+        {
+            errorMessage = "An error occurred. Please try again.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private void StartEdit(ProductResponse product)
+    {
+        editingProductId = product.Id;
+        model = new ProductFormModel
+        {
+            Title = product.Title,
+            Description = product.Description,
+            Price = product.Price,
+            Stock = product.Stock,
+            CategoryId = product.CategoryId,
+            Condition = product.Condition,
+            ImageUrl = product.ImageUrl
+        };
+        errorMessage = null;
+    }
+
+    private void CancelEdit()
+    {
+        editingProductId = null;
+        model = new ProductFormModel();
+        errorMessage = null;
+    }
+
+    private async Task DeleteProduct(Guid id)
+    {
+        if (await ProductRepository.DeleteProductAsync(id))
+        {
+            await LoadProducts();
+        }
+        else
+        {
+            errorMessage = "Failed to delete product.";
+        }
+    }
+
+    public class ProductFormModel
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Title { get; set; } = "";
+
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Description { get; set; } = "";
+
+        [System.ComponentModel.DataAnnotations.Range(0.01, 1000000)]
+        public decimal Price { get; set; } = 0.01m;
+
+        [System.ComponentModel.DataAnnotations.Range(0, 10000)]
+        public int Stock { get; set; } = 1;
+
+        [System.ComponentModel.DataAnnotations.Required]
+        public Guid? CategoryId { get; set; }
+
+        [System.ComponentModel.DataAnnotations.Required]
+        public string Condition { get; set; } = "New";
+
+        public string? ImageUrl { get; set; }
+    }
+}

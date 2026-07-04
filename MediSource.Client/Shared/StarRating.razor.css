@@ -1,0 +1,36 @@
+.star-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+}
+
+.star {
+    font-size: 1.1rem;
+    color: var(--color-neutral-300, #d1d5db);
+    transition: color 0.1s;
+    line-height: 1;
+}
+
+.star.filled {
+    color: #f59e0b;
+}
+
+.interactive .star {
+    cursor: pointer;
+    font-size: 1.5rem;
+}
+
+.interactive .star:hover,
+.interactive .star.filled {
+    color: #f59e0b;
+}
+
+.rating-meta {
+    font-size: 0.78rem;
+    color: var(--color-text-muted, #6b7280);
+    margin-left: 0.3rem;
+}
+
+.no-ratings {
+    font-style: italic;
+}

@@ -1,0 +1,49 @@
+@* Displays filled/half/empty stars. Pass Interactive=true + OnRate for clickable mode. *@
+
+<div class="star-rating @(Interactive ? "interactive" : "")">
+    @for (int i = 1; i <= 5; i++)
+    {
+        var star = i;
+        <span class="star @StarClass(star)"
+              @onclick="() => Interactive ? Rate(star) : Task.CompletedTask"
+              @onmouseenter="() => { if (Interactive) _hover = star; }"
+              @onmouseleave="() => { if (Interactive) _hover = 0; }">
+            &#9733;
+        </span>
+    }
+    @if (ShowCount && Count > 0)
+    {
+        <span class="rating-meta">@AvgRating.ToString("0.0") (@Count)</span>
+    }
+    else if (ShowCount && Count == 0)
+    {
+        <span class="rating-meta no-ratings">No ratings yet</span>
+    }
+</div>
+
+@code {
+    [Parameter] public double AvgRating  { get; set; }
+    [Parameter] public int    Count      { get; set; }
+    [Parameter] public bool   ShowCount  { get; set; } = true;
+    [Parameter] public bool   Interactive{ get; set; }
+    [Parameter] public int    Value      { get; set; }
+    [Parameter] public EventCallback<int> OnRate { get; set; }
+
+    private int _hover;
+
+    private string StarClass(int i)
+    {
+        if (Interactive)
+        {
+            int effective = _hover > 0 ? _hover : Value;
+            return i <= effective ? "filled" : "empty";
+        }
+        return i <= Math.Round(AvgRating) ? "filled" : "empty";
+    }
+
+    private async Task Rate(int star)
+    {
+        Value = star;
+        await OnRate.InvokeAsync(star);
+    }
+}
